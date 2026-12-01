@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Ledger identity: cool ruled paper, deep teal-navy ink, brass accent. Dark is a separate deep-slate design, not an inversion. */
+:root {
+  --background: #f1f3f0;
+  --foreground: #14262e;
+  --muted: #e5e9e5;
+  --muted-foreground: #53636a;
+  --card: #fbfcfa;
+  --border: #cdd5d0;
+  --primary: #0f3d4c;
+  --primary-foreground: #f6faf8;
+  --accent: #8a5a0b;
+  --ring: #0f3d4c;
+  --ok: #17663f;
+  --bad: #a3321f;
+}
+.dark {
+  --background: #0c171c;
+  --foreground: #e4ebe8;
+  --muted: #16252b;
+  --muted-foreground: #9db0b6;
+  --card: #111f25;
+  --border: #25373e;
+  --primary: #7cc3d6;
+  --primary-foreground: #08151a;
+  --accent: #e0b25a;
+  --ring: #7cc3d6;
+  --ok: #6fd09a;
+  --bad: #ff9b88;
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-ring: var(--ring);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-source-serif), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
+h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.005em; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+button, a, input, textarea, select { transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease, transform 160ms ease; }
+button:not(:disabled):active { transform: translateY(1px); }
+/* ruled-ledger texture for the hero */
+.ledger { background-image: repeating-linear-gradient(to bottom, transparent 0 31px, color-mix(in oklab, var(--foreground) 8%, transparent) 31px 32px); }
+@keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 200ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
