@@ -4,7 +4,7 @@ import { extract, extractCsv, splitCsv } from "@/lib/extract";
 import { isFlagged, validate } from "@/lib/validate";
 import { safeCell, toCsv } from "@/lib/export";
 import { estimateHours, parseNum, DEFAULT_HOURS } from "@/lib/hours";
-import { addAudit, emptyState, parseState, validateDoc, validateNote } from "@/lib/store";
+import { addAudit, emptyState, parseState, validateDoc, validateNote } from "@/lib/db";
 import { parseLive } from "@/lib/live";
 
 const doc = (id: string) => DOCS.find((d) => d.id === id)!;
@@ -72,7 +72,7 @@ describe("export", () => {
 describe("hours + store + live", () => {
   it("estimates hours", () => { const e = estimateHours(DEFAULT_HOURS); expect(e.manual).toBe(80); expect(e.saved).toBeGreaterThan(0); });
   it("validates numbers", () => { expect(parseNum("", 0, 5)).toBeNull(); expect(parseNum("9", 0, 5)).toBeNull(); expect(parseNum("3", 0, 5)).toBe(3); });
-  it("recovers from bad storage", () => { expect(parseState("{x")).toEqual(emptyState()); expect(parseState('{"v":1,"decisions":null,"audit":[]}')).toEqual(emptyState()); });
+  it("recovers from bad storage", () => { expect(parseState("{x")).toEqual(emptyState()); expect(parseState(JSON.stringify({ v: 1 }))).toEqual(emptyState()); });
   it("audit ids increase", () => expect(addAudit(addAudit(emptyState(), "D-01", "a", "b"), "D-02", "c", "d").audit.map((x) => x.id)).toEqual([1, 2]));
   it("validates inputs", () => {
     expect(validateDoc("n", " ")).toMatch(/first/); expect(validateDoc("n", "x".repeat(6001))).toMatch(/too long/);

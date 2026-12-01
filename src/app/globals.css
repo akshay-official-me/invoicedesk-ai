@@ -13,8 +13,11 @@
   --primary-foreground: #f6faf8;
   --accent: #8a5a0b;
   --ring: #0f3d4c;
-  --ok: #17663f;
-  --bad: #a3321f;
+  --sidebar: #e8ece7;
+  --ok: #17663f; --ok-bg: #d8ebdf;
+  --warn: #86550a; --warn-bg: #f3e5c1;
+  --bad: #a3321f; --bad-bg: #f4d9d3;
+  --info: #1f5a78; --info-bg: #d9e8f0;
 }
 .dark {
   --background: #0c171c;
@@ -27,8 +30,11 @@
   --primary-foreground: #08151a;
   --accent: #e0b25a;
   --ring: #7cc3d6;
-  --ok: #6fd09a;
-  --bad: #ff9b88;
+  --sidebar: #0f1c21;
+  --ok: #6fd09a; --ok-bg: #173226;
+  --warn: #e9c46a; --warn-bg: #3a2f14;
+  --bad: #ff9b88; --bad-bg: #3c1e19;
+  --info: #8fc1e3; --info-bg: #182a36;
 }
 @theme inline {
   --color-background: var(--background);
@@ -41,8 +47,11 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
   --color-ring: var(--ring);
-  --color-ok: var(--ok);
-  --color-bad: var(--bad);
+  --color-sidebar: var(--sidebar);
+  --color-ok: var(--ok); --color-ok-bg: var(--ok-bg);
+  --color-warn: var(--warn); --color-warn-bg: var(--warn-bg);
+  --color-bad: var(--bad); --color-bad-bg: var(--bad-bg);
+  --color-info: var(--info); --color-info-bg: var(--info-bg);
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-source-serif), Georgia, serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
@@ -58,3 +67,17 @@ button:not(:disabled):active { transform: translateY(1px); }
 @keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise 200ms ease-out both; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.paper { background-image: radial-gradient(color-mix(in oklab, var(--foreground) 7%, transparent) 1px, transparent 1px); background-size: 18px 18px; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.skeleton { background: linear-gradient(90deg, var(--muted) 25%, color-mix(in oklab, var(--muted) 60%, var(--card)) 50%, var(--muted) 75%); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; border-radius: 6px; }
+@keyframes caret { 50% { opacity: 0; } }
+.caret::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--accent); animation: caret 1s steps(1) infinite; }
+@keyframes slidein { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+.slidein { animation: slidein 200ms ease-out both; }
+.tnum { font-variant-numeric: tabular-nums; }
+@media print {
+  header, aside, nav, .no-print, dialog, button { display: none !important; }
+  body { background: #fff; color: #000; }
+  main { padding: 0 !important; margin: 0 !important; }
+}
