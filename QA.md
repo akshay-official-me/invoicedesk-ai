@@ -1,3 +1,39 @@
+# QA — invoicedesk-ai v2 (multi-page rebuild) — **PASS**
+Reviewer: QA Engineer 2 · 2026-12-01 · commit `084aa8e` · live https://invoicedesk-ai.pages.dev · spec: PRODUCT-UPGRADE.md min bar + DESIGN-BAR.md. Replaces the v1 verdict (v1 history at the bottom).
+
+## Evidence
+| Check | Result |
+|---|---|
+| Clean clone: lint / unit / build / audit | 0 errors, 39/39, 17 static routes OK, `npm audit` 0 vulns |
+| e2e (clean clone, local) | 12/12 incl. axe + no horizontal scroll, light/dark × 1280/360px, all pages |
+| Live pages | all 12 `/app` routes + `/signin` + landing: 200, h1 renders, 0 console errors, 0 third-party requests |
+| Headers (live) | CSP (default-src self, object none, frame-ancestors none, form-action none), nosniff, X-Frame DENY, referrer-policy |
+| Secrets / XSS | no key patterns in repo; `<img onerror>` as vendor from upload renders as text, 0 alerts |
+| Roles | sign-in offers Controller (Nadia), AP clerk (Owen), Read-only (Ravi); Auditor (Tobias) via Settings → Viewing as (works: approve hidden, export enabled) |
+| Clerk US$2,000 limit | Owen on INV-033 (over limit): Approve disabled + "over your $2,000 approval limit… Hand to Nadia"; INV-030 under limit: enabled; Controller can approve INV-033 |
+| Read-only | decision card replaced by "read-only" notice; Team/Rules/Integrations controls disabled |
+| Flagged-note rule | Approve with no note → "This invoice has flags. Write a short note (5+ characters)"; 2-char note still blocked |
+| Unreadable invoice | Approve disabled (also for pasted gibberish → new unreadable invoice) |
+| Queue | search (empty state + reset), sort (4 options), vendor filter (13 → 1), 7 view tabs with counts, bulk select + assign, reject persists after reload |
+| Exports | Plain CSV 12 rows, QuickBooks-style and Xero-style (line-item rows, Xero `*` headers) all download; CSV formula escaping verified in v1 and code unchanged |
+| Upload | sample → extract → opens new invoice tagged "Heuristic extractor (demo, no LLM)"; `.pdf` rejected with "Only .txt and .csv" message |
+| Palette | Ctrl/⌘+K opens, focus in input, "audit" → Audit log, "INV-030" → that invoice, Esc closes; header button too |
+| Keyboard | skip link first Tab stop; `/` focuses search; `j` moves between invoices; shortcuts a/x shown on buttons |
+| Light/dark | toggle works, axe clean both |
+| 360px | no overflow on any of 12 app pages; invoice detail screenshot clean |
+| Simulated parts labelled | heuristic extractor, simulated stream/agent steps, sample FX (invoice detail, exports, analytics), "2-way… not 3-way" PO match, generic/not-certified QuickBooks/Xero layouts, demo-only share link toast + banner, billing "invented prices / nothing charged", integrations "simulated" |
+
+## Minor, non-blocking
+1. Sign-in lists 3 accounts; the Auditor role is reachable only via Settings → Viewing as. Consider a 4th card for discoverability.
+2. `/app/queue/` does not exist (the queue is `/app/invoices/`); if any doc/link says "queue", fix the wording.
+3. `NODE_ENV=production` shells skip devDependencies on `npm ci` (use `--include=dev`).
+4. Palette opened right after a page load may not take typed text for ~1 s (hydration); not reproducible once settled.
+
+## Not verified
+Firefox/WebKit, Lighthouse, real BYOK (mocked only), true PDF output of Print, screen-reader beyond axe, server-side role enforcement (none exists; UI-only, disclosed).
+
+---
+# Earlier history (v1, superseded)
 # QA — invoicedesk-ai (commit 9f6f0f6, live https://invoicedesk-ai.pages.dev) — QA Engineer 2, 1 Dec 2026
 
 **Verdict: PASS** (functional/security PASS; Design review PASS). 3 non-blocking fixes below.
