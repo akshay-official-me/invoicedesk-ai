@@ -113,18 +113,21 @@ export function InvoiceDesk() {
       </section>
 
       {!state.onboarded && (
-        <Card className="border-primary/40" role="region" aria-label="Quick start">
-          <h2 className="text-lg font-semibold">Try it in 30 seconds</h2>
+        <details className="rounded-xl border border-primary/40 bg-card p-4" aria-label="Quick start">
+          <summary className="min-h-11 cursor-pointer py-2 text-base font-semibold">Try it in 30 seconds</summary>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
             <li>Open a sample invoice in the Inbox. Fields are extracted and checked at once.</li>
             <li>Read the flags, fix a field if needed, then approve or reject. Flagged invoices need a note.</li>
             <li>Open Export to download the approved ones as a QuickBooks-style CSV.</li>
           </ol>
           <Button className="mt-3" variant="outline" onClick={() => update((s) => ({ ...s, onboarded: true }))}>Got it</Button>
-        </Card>
+        </details>
       )}
 
-      <AIModePanel />
+      <details className="rounded-xl border border-border bg-card px-4">
+        <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-semibold">AI mode: {live ? "your own key (live)" : "demo (rule-based heuristic, not an LLM)"}</summary>
+        <div className="pb-4"><AIModePanel /></div>
+      </details>
 
       <div role="tablist" aria-label="Sections" className="flex gap-2 overflow-x-auto pb-1">
         {TABS.map(([id, label]) => (

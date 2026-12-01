@@ -64,6 +64,7 @@ test("hours saved is labelled as an example and validates input", async ({ page 
 });
 
 test("live mode without a key shows an error, key is not stored", async ({ page }) => {
+  await page.getByText(/^AI mode:/).click();
   await page.getByRole("radio", { name: "Use my own key" }).click();
   await open(page, "D-01");
   await expect(page.getByRole("button", { name: "Extract with my model" })).toBeVisible();
@@ -73,9 +74,17 @@ test("live mode without a key shows an error, key is not stored", async ({ page 
   expect(await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage))).not.toContain("sk-test");
 });
 
-test("360px: no horizontal overflow, 44px targets", async ({ page }) => {
+test("360px: logo on one line, no horizontal overflow, 44px targets", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
+  expect((await page.getByText("InvoiceDesk AI", { exact: true }).first().boundingBox())!.height).toBeLessThan(30);
   await open(page, "D-06");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   for (const b of await page.getByRole("tab").all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
+
+test("first invoice is above the fold at 1280x720", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await open(page, "D-01");
+  const box = await page.getByRole("heading", { name: /Brightline/i }).first().boundingBox();
+  expect(box!.y).toBeLessThan(720);
 });

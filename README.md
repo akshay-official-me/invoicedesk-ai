@@ -14,7 +14,7 @@
 | Mode | What runs | Cost |
 |---|---|---|
 | Demo (default) | A **rule-based heuristic parser** in your browser ("Label: value" text and CSV with an `invoice_number` header). It is not an LLM. Unreadable scans are routed to a human. | None |
-| Bring your own key | Your OpenAI/Anthropic/Gemini key calls the provider directly from your browser to extract fields. The reply is validated and sanitised; checks stay in code. The key lives in memory only. | Billed by your provider |
+| Bring your own key (**only mock-tested**, never run against a real provider) | Your OpenAI/Anthropic/Gemini key calls the provider directly from your browser to extract fields. The reply is validated and sanitised; checks stay in code. The key lives in memory only. | Billed by your provider |
 
 Nothing is persisted but the audit log and decisions (localStorage). CSV cells starting with `= + - @` are neutralised against spreadsheet formula injection.
 

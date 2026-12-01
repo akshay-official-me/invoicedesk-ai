@@ -11,7 +11,7 @@ export function SiteShell({ name, tagline, repo, children }: { name: string; tag
           <div className="flex items-center gap-3">
             <Mark />
             <div>
-              <p className="font-display text-lg font-semibold leading-tight">{name}</p>
+              <p className="font-display whitespace-nowrap text-base font-semibold leading-tight sm:text-lg">{name}</p>
               <p className="hidden text-xs text-muted-foreground sm:block">{tagline}</p>
             </div>
           </div>
