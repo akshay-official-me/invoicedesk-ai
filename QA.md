@@ -17,7 +17,7 @@
 | XSS | `<img onerror>` in pasted vendor renders as text in the field, no img element (e2e live) |
 | CSP | Present on live in 2 curls (200): default-src 'self', object-src none, frame-ancestors none, form-action none, plus nosniff/XFO |
 | Network | no third-party requests in demo mode, 0 console errors |
-| Gates | lint clean, 26 unit pass, `npm audit --omit=dev` 0, no key patterns in git, live e2e 8/8 (chromium; Firefox also run, all passed), axe 0 violations light/dark × 1280/360 |
+| Gates | lint clean, 26 unit pass, `npm audit --omit=dev` 0, no key patterns in git, live e2e 8/8 (chromium only), axe 0 violations light/dark × 1280/360 |
 | 360px / 44px | scrollWidth = viewport in all 4 theme/size combos; tab heights ≥44 (e2e) |
 
 ## Design review: no generic AI look: **PASS**
@@ -28,7 +28,7 @@ Screenshots: `docs/design-review/` (view1 home, view2 flagged invoice review, vi
 - Nits: at 1280 the onboarding card + AI-mode panel push the invoice below the fold; header title "InvoiceDesk AI" wraps to two lines at 360.
 
 ## Findings / fixes
-1. Low — `PROGRESS.md`/README: confirm both state that Live mode is mock-tested only (see Not verified).
+1. Low — README should state that live (BYOK) mode is only mock-tested, if it does not already.
 2. Low — at 360 the logo text wraps; shorten or reduce size.
 3. Low — consider moving the "AI mode" panel below the first invoice view on desktop so the product is above the fold.
 
