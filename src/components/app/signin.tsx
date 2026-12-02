@@ -12,7 +12,8 @@ import { ROLE_LABEL } from "@/lib/db";
 const ACCOUNTS = [
   { id: "m-nadia", blurb: "Controller: sets rules and limits, manages team, keys and reset." },
   { id: "m-owen", blurb: "Reviews and approves invoices up to a $2,000 limit." },
-  { id: "m-ravi", blurb: "Read-only: approving and editing are disabled." },
+  { id: "m-tobias", blurb: "Can export; approving and editing are disabled." },
+  { id: "m-ravi",blurb: "Read-only: approving and editing are disabled." },
 ];
 export function SignIn() {
   const [s, update] = useDb();

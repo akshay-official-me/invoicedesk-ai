@@ -31,9 +31,9 @@ flowchart LR
 
 ## Run it
 ```bash
-export NODE_ENV=development && npm i
+export NODE_ENV=development && npm i --include=dev   # a NODE_ENV=production shell skips devDependencies
 npm run dev            # http://localhost:3000
-npm run lint && npm test && npm run build && npm run e2e   # e2e serves out/ on :4391
+npm run lint && npm test && NODE_ENV=production npm run build && npm run e2e   # e2e serves out/ on :4391
 ```
 Static export: the site is `out/`.
 

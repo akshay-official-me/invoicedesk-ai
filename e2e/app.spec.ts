@@ -74,3 +74,8 @@ test("viewer is read-only", async ({ page }) => {
   await page.goto("/app/team/");
   await expect(page.locator("main")).toContainText("Ravi Menon");
 });
+
+test("auditor can be picked from the sign-in screen", async ({ page }) => {
+  await signIn(page, "Tobias Wren");
+  await expect(page).toHaveURL(/\/app\/$/);
+});
