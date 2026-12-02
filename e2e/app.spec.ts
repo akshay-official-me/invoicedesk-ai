@@ -79,3 +79,10 @@ test("auditor can be picked from the sign-in screen", async ({ page }) => {
   await signIn(page, "Tobias Wren");
   await expect(page).toHaveURL(/\/app\/$/);
 });
+
+test("can sign in again after signing out", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/signin/?out=1");
+  await page.getByRole("button", { name: /Continue as Tobias Wren/ }).click();
+  await expect(page).toHaveURL(/\/app\/$/);
+});

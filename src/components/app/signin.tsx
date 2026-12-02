@@ -21,7 +21,8 @@ export function SignIn() {
   const out = useSearchParams().get("out");
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  useEffect(() => { if (out && s?.me) update((x) => ({ ...x, me: null })); }, [out, s?.me, update]);
+  // `busy` guard: while an account is being picked, ?out=1 must not sign it straight back out.
+  useEffect(() => { if (out && s?.me && !busy) update((x) => ({ ...x, me: null })); }, [out, s?.me, busy, update]);
   useEffect(() => { if (s?.me && !out) router.replace("/app/"); }, [s?.me, out, router]);
   const enter = async (id: string) => {
     setBusy(id); setErr(null);
