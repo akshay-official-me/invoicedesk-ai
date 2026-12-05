@@ -36,7 +36,7 @@ export function Landing() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2">Skip to content</a>
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-3 px-4">
-          <Link href="/" className="flex items-center gap-2.5"><Mark /><span className="font-display text-lg font-semibold">InvoiceDesk</span></Link>
+          <Link href="/" className="flex items-center gap-2.5"><Mark /><span className="font-display text-lg font-semibold max-[359px]:sr-only">InvoiceDesk</span></Link>
           <nav aria-label="Site" className="flex items-center gap-1 text-sm">
             <a href="#how" className="hidden min-h-11 items-center rounded-lg px-3 hover:bg-muted sm:inline-flex">How it works</a>
             <a href="#pricing" className="hidden min-h-11 items-center rounded-lg px-3 hover:bg-muted sm:inline-flex">Pricing</a>

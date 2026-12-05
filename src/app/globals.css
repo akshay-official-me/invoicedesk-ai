@@ -69,5 +69,5 @@ button:not(:disabled):active { transform: translateY(1px); }
   body { background: #fff; color: #000; }
   main { padding: 0 !important; margin: 0 !important; }
 }
-@keyframes lift { from { transform: translateX(14px); } }
+@keyframes lift { from { transform: translateY(12px); } }
 .lift { animation: lift 360ms cubic-bezier(.2,.8,.2,1) both; }
