@@ -145,7 +145,7 @@ function Preview() {
           {line("Subtotal", "640.00")}
           {line("VAT 20%", "128.00")}
           {line("Total", hl("768.00", false, 480))}
-          <div className="mt-3 flex justify-end"><span className="stamp bg-card text-bad" style={{ animationDelay: "900ms" }}>Hold · 1 flag</span></div>
+          <div className="mt-3 flex justify-end overflow-x-clip py-1 pr-2"><span className="stamp bg-card text-bad" style={{ animationDelay: "900ms" }}>Hold · 1 flag</span></div>
         </div>
       </div>
       <ol aria-hidden className="space-y-0 self-stretch border-t-2 border-foreground/80 lg:mt-4">

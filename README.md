@@ -6,7 +6,7 @@
 
 ## What it does (v2, multi-page product)
 - Landing page, one-click demo sign-in as one of 5 sample teammates (Controller, two AP clerks, Auditor, read-only client), guided onboarding checklist.
-- Pages: Overview, Invoices queue (views, search, filters, sort, bulk approve/reject/assign, keyboard j/k/a/r), Upload, Vendors, Rules, Analytics (charts from the app's own data), Exports, Audit log, Team, Integrations and API keys, Billing (no payments), Settings, notifications, command palette (Ctrl/Cmd+K).
+- Pages: Payables desk (due-date chart, review list), Invoice ledger and document review with source highlights (views, search, filters, sort, bulk approve/reject/assign, keyboard j/k/a/r), Upload, Vendors, Rules, Analytics (charts from the app's own data), Exports, Audit log, Team, Integrations and API keys, Billing (no payments), Settings, notifications, command palette (Ctrl/Cmd+K).
 - Each invoice: field-to-source highlighting (the "citations"), rule-based confidence per field, checks run by code (arithmetic, duplicates, tax ID, PO match, low confidence), edit-and-recheck, notes, approver routing by amount, per-invoice history.
 - Roles are enforced in the UI: clerks can approve only up to a limit (US$2,000 by default), flagged invoices need a note, unreadable ones cannot be approved, the read-only role cannot act.
 - Exports: CSV, QuickBooks-style and Xero-style CSVs (generic layouts, **not** certified import templates), audit CSV, print/PDF, demo share link (works only in this browser). Formula-injection guard on every CSV.

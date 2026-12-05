@@ -166,7 +166,7 @@ export function InvoiceDetail({ rec, onNext }: { rec: InvRec; onNext: () => void
           <div className="relative mt-3 border-t border-foreground/70 pt-2" role="region" aria-label="Source text with highlighted fields">
             <SourceSheet segs={segs} active={active} onPick={(k) => document.getElementById(`f-${k}`)?.focus()} />
           </div>
-          <div className="mt-3 flex min-h-12 justify-end pr-2" aria-hidden>
+          <div className="mt-3 flex min-h-12 justify-end overflow-x-clip py-1 pr-2" aria-hidden>
             {rec.status === "approved" ? <span key="a" className="stamp text-ok">Approved</span> : rec.status === "rejected" ? <span key="r" className="stamp text-bad">Rejected</span> : rec.status === "unreadable" ? <span className="stamp text-bad">Unreadable</span> : errs.length ? <span className="stamp text-bad">Hold · {errs.length} flag{errs.length > 1 ? "s" : ""}</span> : <span className="stamp text-primary">Checks pass</span>}
           </div>
           {canEdit && <details className="mt-3"><summary className="min-h-9 cursor-pointer py-1.5 text-sm font-medium text-accent">Edit the source and re-run extraction</summary>
