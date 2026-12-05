@@ -1,5 +1,7 @@
 # InvoiceDesk AI
 
+**Source:** https://github.com/akshay-official-me/invoicedesk-ai
+
 **Demo project** (portfolio, MIT). Invoice and document automation for accounting firms, shown with a **fictional** firm (Hartwell & Pryce LLP) and a fictional client (Oakmoor Dental Group). All invoices, vendors, tax IDs and POs are made up. No real clients, PII or results.
 
 ## What it does (v2, multi-page product)
@@ -53,3 +55,7 @@ Expect HTTP 200 and all three headers; retry once on a 5xx.
 
 ## License
 MIT. Built by Akshay Kumar, available for freelance AI and full-stack work.
+
+## Auto-deploy
+
+Every push to `main` runs lint, tests, build and browser tests in [GitHub Actions](https://github.com/akshay-official-me/invoicedesk-ai/actions). If all pass, the build is deployed to https://invoicedesk-ai.pages.dev (Cloudflare Pages).
