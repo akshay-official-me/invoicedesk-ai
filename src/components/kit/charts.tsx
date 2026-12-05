@@ -25,7 +25,7 @@ export function Fig({ title, note, children, table }: { title: string; note?: st
 export type Pt = { x: string; a: number; b?: number };
 /** Two-series line chart (created = ink, resolved = accent), direct labels at the line ends instead of a legend. */
 export function LineChart({ data, aLabel, bLabel, label }: { data: Pt[]; aLabel: string; bLabel?: string; label: string }) {
-  const W = 640, H = 220, P = { l: 28, r: 8, t: 12, b: 26 };
+  const W = 640, H = 220, P = { l: 32, r: 8, t: 12, b: 26 };
   const max = Math.max(4, ...data.map((d) => Math.max(d.a, d.b ?? 0)));
   const nice = Math.ceil(max / 4) * 4;
   const x = (i: number) => P.l + (i * (W - P.l - P.r)) / Math.max(1, data.length - 1);
@@ -33,19 +33,22 @@ export function LineChart({ data, aLabel, bLabel, label }: { data: Pt[]; aLabel:
   const path = (k: "a" | "b") => data.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y((d[k] ?? 0)).toFixed(1)}`).join("");
   const last = data[data.length - 1];
   return (
+    <>
+    <p className="mb-2 flex flex-wrap gap-x-4 text-xs text-muted-foreground" aria-hidden><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-primary" />{aLabel} (latest {last?.a ?? 0})</span>{bLabel && <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-accent" />{bLabel} (latest {last?.b ?? 0})</span>}</p>
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full">
-      {[0, 1, 2, 3, 4].map((i) => { const v = (nice / 4) * i; return <g key={i}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} stroke="var(--border)" strokeWidth="1" /><text x={P.l - 6} y={y(v) + 3} textAnchor="end" fontSize="10" fill="var(--muted-foreground)">{v}</text></g>; })}
-      {data.map((d, i) => (i % 2 === 0 || data.length < 8) && <text key={d.x} x={x(i)} y={H - 8} textAnchor="middle" fontSize="10" fill="var(--muted-foreground)">{d.x.slice(5)}</text>)}
+      {[0, 1, 2, 3, 4].map((i) => { const v = (nice / 4) * i; return <g key={i}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} stroke="var(--border)" strokeWidth="1" /><text x={P.l - 6} y={y(v) + 3} textAnchor="end" fontSize="13" fill="var(--muted-foreground)">{v}</text></g>; })}
+      {data.map((d, i) => (data.length - 1 - i) % Math.ceil(data.length / 6) === 0 && <text key={d.x} x={x(i)} y={H - 8} textAnchor="middle" fontSize="13" fill="var(--muted-foreground)">{d.x.slice(5)}</text>)}
       {bLabel && <path d={path("b")} fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />}
       <path d={path("a")} fill="none" stroke="var(--primary)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
-      {last && <><circle cx={x(data.length - 1)} cy={y(last.a)} r="3.5" fill="var(--primary)" /><text x={x(data.length - 1) - 6} y={y(last.a) - 8} textAnchor="end" fontSize="11" fontWeight="600" fill="var(--primary)">{aLabel} {last.a}</text></>}
-      {last && bLabel && <><circle cx={x(data.length - 1)} cy={y(last.b ?? 0)} r="3.5" fill="var(--accent)" /><text x={x(data.length - 1) - 6} y={y(last.b ?? 0) + 16} textAnchor="end" fontSize="11" fontWeight="600" fill="var(--accent)">{bLabel} {last.b ?? 0}</text></>}
+      {last && <circle cx={x(data.length - 1)} cy={y(last.a)} r="3.5" fill="var(--primary)" />}
+      {last && bLabel && <circle cx={x(data.length - 1)} cy={y(last.b ?? 0)} r="3.5" fill="var(--accent)" />}
     </svg>
+    </>
   );
 }
 
 /** Horizontal bars, sorted by the caller. One accent for the emphasised row, ink for the rest. */
-export function HBars({ rows, label, emphasise = 0, unit = "" }: { rows: { label: string; n: number }[]; label: string; emphasise?: number; unit?: string }) {
+export function HBars({ rows, label, emphasise = 0, format = String }: { rows: { label: string; n: number }[]; label: string; emphasise?: number; format?: (n: number) => string }) {
   const id = useId();
   const max = Math.max(1, ...rows.map((r) => r.n));
   return (
@@ -54,7 +57,7 @@ export function HBars({ rows, label, emphasise = 0, unit = "" }: { rows: { label
         <li key={r.label + id} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_auto]">
           <span className="truncate" title={r.label}>{r.label}</span>
           <span className="h-3 rounded-full bg-muted" aria-hidden><span className="block h-3 rounded-full" style={{ width: `${(r.n / max) * 100}%`, background: i === emphasise ? "var(--accent)" : "var(--primary)", opacity: i === emphasise ? 1 : 0.75, transition: "width 220ms ease" }} /></span>
-          <span className="tnum w-12 text-right font-medium">{r.n}{unit}</span>
+          <span className="tnum min-w-12 text-right font-medium">{format(r.n)}</span>
         </li>
       ))}
     </ul>

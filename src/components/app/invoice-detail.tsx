@@ -133,7 +133,7 @@ export function InvoiceDetail({ rec, onBack, onNext }: { rec: InvRec; onBack: ()
             <h2 className="font-display text-xl font-semibold">{rec.inv.vendor || rec.docName}</h2>
             <p className="text-sm text-muted-foreground">{rec.id} · {rec.inv.number || "no number"} · received {timeAgo(rec.receivedAt, now)} via {rec.channel} · {rec.docName}</p>
           </div>
-          <div className="text-right"><p className="tnum text-2xl font-semibold">{rec.status === "unreadable" ? "–" : money(rec.inv.total, rec.inv.currency)}</p>
+          <div className="sm:text-right"><p className="tnum text-2xl font-semibold">{rec.status === "unreadable" ? "–" : money(rec.inv.total, rec.inv.currency)}</p>
             <p className="text-xs text-muted-foreground">{rec.inv.currency && rec.inv.currency !== "USD" ? `≈ ${usd(usdVal)} at sample FX · ` : ""}{pending && rec.inv.due ? due.label : rec.inv.due ? `due ${rec.inv.due}` : ""}</p></div>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -156,7 +156,7 @@ export function InvoiceDetail({ rec, onBack, onNext }: { rec: InvRec; onBack: ()
       )}
       {(phase === "error" || (rec.error && rec.status === "unreadable")) && <ErrorBox onRetry={canEdit ? () => void runExtraction(src, "retry") : undefined}>{err ?? rec.error}. {live ? "Check your key and model, or edit the source and re-run." : "The demo extractor reads “Label: value” text and CSV. Edit the source and re-run, or paste a clearer copy."}</ErrorBox>}
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-4 2xl:grid-cols-2">
         <Card className="min-w-0 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Source document</h3><span className="text-xs text-muted-foreground">Highlights show where each field was found</span></div>
           <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed" tabIndex={0} aria-label="Source text with highlighted fields">

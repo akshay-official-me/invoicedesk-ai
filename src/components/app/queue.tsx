@@ -81,7 +81,7 @@ export function QueuePage() {
 
   const listPane = (
     <section aria-label="Invoice list" className={cn("min-w-0", sel && "hidden lg:block")}>
-      <div role="tablist" aria-label="Views" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-2">
+      <div role="tablist" aria-label="Views" className="flex flex-wrap gap-1.5 pb-2">
         {VIEWS.map((v) => (
           <button key={v.id} role="tab" aria-selected={f.view === v.id} onClick={() => { setF({ ...f, view: v.id }); setPicked(new Set()); }}
             className={cn("min-h-9 shrink-0 rounded-full border px-3 text-[13px]", f.view === v.id ? "border-primary bg-primary/12 font-semibold text-primary" : "border-border bg-card hover:bg-muted")}>
@@ -96,7 +96,7 @@ export function QueuePage() {
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
         <select aria-label="Filter by vendor" value={f.vendor} onChange={(e) => setF({ ...f, vendor: e.target.value })} className={cn(inputCls, "w-auto min-w-0 flex-1 basis-32")}><option value="all">Any vendor</option>{vendors.map((v) => <option key={v}>{v}</option>)}</select>
-        <select aria-label="Filter by currency" value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value })} className={cn(inputCls, "w-auto flex-1 basis-24")}><option value="all">Any currency</option><option>USD</option><option>GBP</option><option>EUR</option></select>
+        <select aria-label="Filter by currency" value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value })} className={cn(inputCls, "w-auto flex-1 basis-36")}><option value="all">Any currency</option><option>USD</option><option>GBP</option><option>EUR</option></select>
         <select aria-label="Filter by assignee" value={f.assignee} onChange={(e) => setF({ ...f, assignee: e.target.value })} className={cn(inputCls, "w-auto flex-1 basis-28")}>
           <option value="all">Anyone</option><option value="none">Unassigned</option>{s.members.filter((m) => m.status === "active").map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
       </div>

@@ -34,11 +34,11 @@ export function AnalyticsPage() {
         <Fig title="Invoices received and decided" note={`${a.perDay.reduce((x, d) => x + d.received, 0)} received, ${a.perDay.reduce((x, d) => x + d.decided, 0)} decided.`} table={{ head: ["Day", "Received", "Decided"], rows: a.perDay.map((d) => [d.day, d.received, d.decided]) }}>
           <LineChart label={`Invoices received and decided per day, last ${days} days`} aLabel="Received" bLabel="Decided" data={a.perDay.map((d) => ({ x: d.day, a: d.received, b: d.decided }))} />
         </Fig>
-        <Fig title="Spend by vendor (US$)" note="Approved and pending, excluding rejected." table={{ head: ["Vendor", "US$"], rows: a.spendByVendor.map((i) => [i.label, i.n]) }}>
-          <HBars label="Spend by vendor in US dollars" rows={a.spendByVendor} unit="$" />
+        <Fig title="Spend by vendor (US$)" note="Approved and pending, excluding rejected." table={{ head: ["Vendor", "US$"], rows: a.spendByVendor.map((i) => [i.label, usd(i.n)]) }}>
+          <HBars label="Spend by vendor in US dollars" rows={a.spendByVendor} format={usd} />
         </Fig>
-        <Fig title="Spend by GL account (US$)" note="By the reviewed account code." table={{ head: ["Account", "US$"], rows: a.spendByGl.map((i) => [i.label, i.n]) }}>
-          <HBars label="Spend by GL account in US dollars" rows={a.spendByGl} unit="$" />
+        <Fig title="Spend by GL account (US$)" note="By the reviewed account code." table={{ head: ["Account", "US$"], rows: a.spendByGl.map((i) => [i.label, usd(i.n)]) }}>
+          <HBars label="Spend by GL account in US dollars" rows={a.spendByGl} format={usd} />
         </Fig>
         <Fig title="Why invoices were flagged" note={a.flagReasons.length ? "Count of checks that fired, all invoices." : "No flags yet."} table={{ head: ["Reason", "Invoices"], rows: a.flagReasons.map((o) => [o.label, o.n]) }}>
           <HBars label="Flag reasons" rows={a.flagReasons} />

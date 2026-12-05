@@ -40,9 +40,9 @@ export function Landing() {
           <nav aria-label="Site" className="flex items-center gap-1 text-sm">
             <a href="#how" className="hidden min-h-11 items-center rounded-lg px-3 hover:bg-muted sm:inline-flex">How it works</a>
             <a href="#pricing" className="hidden min-h-11 items-center rounded-lg px-3 hover:bg-muted sm:inline-flex">Pricing</a>
-            <a href="https://github.com/akshay-official-me/invoicedesk-ai" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-muted"><GitHubIcon /><span className="hidden sm:inline">GitHub</span></a>
+            <a href="https://github.com/akshay-official-me/invoicedesk-ai" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" className="hidden sm:inline-flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-muted"><GitHubIcon /><span className="hidden sm:inline">GitHub</span></a>
             <ThemeToggle />
-            <Link href="/signin/" className="ml-1 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-medium text-primary-foreground hover:opacity-90">Open demo</Link>
+            <Link href="/signin/" className="ml-1 inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-primary px-3 sm:px-4 font-medium text-primary-foreground hover:opacity-90">Open demo</Link>
           </nav>
         </div>
       </header>
