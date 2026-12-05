@@ -1,83 +1,98 @@
 "use client";
 import Link from "next/link";
 import { useMemo } from "react";
-import { analyze } from "@/lib/analytics";
 import { dueIn, filterInvoices, defaultFilters, isFlagged, list, money, timeAgo, usd } from "@/lib/queue";
-import { markStep, me } from "@/lib/db";
-import { Badge, Button, Card, Dialog, PageHeader } from "@/components/kit/ui";
+import { checksFor, errorsOf, usdOf } from "@/lib/rules";
+import type { InvRec } from "@/lib/db";
+import { Button, PageHeader } from "@/components/kit/ui";
 import { Icon } from "@/components/kit/icons";
-import { Fig, LineChart, Stat } from "@/components/kit/charts";
+import { cn } from "@/lib/cn";
 import { useWorkspace } from "../workspace";
 
-const STEPS: { id: string; title: string; body: string; href: string; cta: string }[] = [
-  { id: "review", title: "Open an invoice and check the fields", body: "Each field shows where it was found in the source and a rule-based confidence.", href: "/app/invoices/", cta: "Open invoices" },
-  { id: "approve", title: "Approve or reject one", body: "Flagged invoices need a note. A clerk can approve up to the limit set on Rules.", href: "/app/invoices/?view=clean", cta: "Review one" },
-  { id: "assign", title: "Assign invoices to a teammate", body: "Select a few invoices and use the bulk Assign menu.", href: "/app/invoices/", cta: "Assign" },
-  { id: "upload", title: "Add your own invoice", body: "Paste text or CSV, or upload a .txt/.csv file. Nothing leaves the browser in demo mode.", href: "/app/upload/", cta: "Add invoices" },
-  { id: "export", title: "Export approved invoices", body: "QuickBooks-style or Xero-style CSV, plus a printable summary.", href: "/app/exports/", cta: "Export" },
+const STEPS = [
+  { id: "review", title: "Check a field against its source", href: "/app/invoices/" },
+  { id: "approve", title: "Approve or reject an invoice", href: "/app/invoices/?view=clean" },
+  { id: "assign", title: "Assign invoices to a teammate", href: "/app/invoices/" },
+  { id: "upload", title: "Add your own invoice", href: "/app/upload/" },
+  { id: "export", title: "Export approved invoices", href: "/app/exports/" },
+];
+const BUCKETS: { label: string; test: (d: number | null) => boolean }[] = [
+  { label: "Overdue", test: (d) => d !== null && d < 0 },
+  { label: "0–7 days", test: (d) => d !== null && d >= 0 && d <= 7 },
+  { label: "8–14 days", test: (d) => d !== null && d > 7 && d <= 14 },
+  { label: "15–30 days", test: (d) => d !== null && d > 14 && d <= 30 },
+  { label: "Later / none", test: (d) => d === null || d > 30 },
 ];
 
 export function OverviewPage() {
   const { s, update, now } = useWorkspace();
-  const user = me(s)!;
-  const a = useMemo(() => analyze(s), [s]);
-  const open = filterInvoices(s, defaultFilters());
-  const attention = open.filter((r) => isFlagged(s, r) || (dueIn(r, now).days ?? 99) <= 3).sort((x, y) => (x.inv.due || "9").localeCompare(y.inv.due || "9")).slice(0, 5);
-  const ready = list(s).filter((r) => r.status === "approved" && !r.exportedAt).length;
-  const done = STEPS.filter((x) => s.onboarding.steps[x.id]).length;
-  const welcome = !s.onboarding.steps.welcome && !s.onboarding.dismissed;
+  const open = useMemo(() => filterInvoices(s, defaultFilters()), [s]);
+  const val = (r: InvRec) => (r.status === "unreadable" ? 0 : usdOf(r));
+  const cols = BUCKETS.map((b) => { const rows = open.filter((r) => b.test(dueIn(r, now).days)).sort((x, y) => val(y) - val(x)); return { ...b, rows, sum: rows.reduce((a, r) => a + val(r), 0) }; });
+  const max = Math.max(1, ...cols.map((c) => c.sum));
+  const total = cols.reduce((a, c) => a + c.sum, 0);
+  const flagged = open.filter((r) => isFlagged(s, r));
+  const first = [...open].sort((x, y) => Number(isFlagged(s, y)) - Number(isFlagged(s, x)) || (x.inv.due || "9").localeCompare(y.inv.due || "9")).slice(0, 7);
+  const ready = list(s).filter((r) => r.status === "approved" && !r.exportedAt);
+  const todo = STEPS.find((x) => !s.onboarding.steps[x.id]);
   const feed = [...s.audit].reverse().slice(0, 6);
   return (
     <>
-      <PageHeader title={`Good morning, ${user.name.split(" ")[0]}`} sub={`${s.settings.workspace} · sample workspace. ${open.length} invoices are waiting and ${a.flagged} of them carry flags.`}
-        actions={<Link href="/app/invoices/" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"><Icon name="inbox" size={16} />Open the queue</Link>} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Waiting for review" value={String(a.pending)} sub={`${usd(a.pendingUsd)} at sample FX`} />
-        <Stat label="Flagged" value={String(a.flagged)} sub="need a note to approve" tone={a.flagged ? "bad" : "ok"} />
-        <Stat label="Approved, not exported" value={String(ready)} sub="ready for QuickBooks / Xero" />
-        <Stat label="Due in 14 days" value={usd(a.dueSoonUsd)} sub={`${a.dueSoonCount} approved invoices`} />
-      </div>
-
-      {!s.onboarding.dismissed && (
-        <Card className="mt-5" role="region" aria-label="Getting started">
-          <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-display text-xl font-semibold">Getting started <span className="tnum text-base font-normal text-muted-foreground">{done}/{STEPS.length}</span></h2>
-            <Button variant="ghost" size="sm" onClick={() => update((x) => ({ ...x, onboarding: { ...x.onboarding, dismissed: true } }))}>Hide checklist</Button></div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden><div className="h-full rounded-full bg-primary" style={{ width: `${(done / STEPS.length) * 100}%`, transition: "width 220ms ease" }} /></div>
-          <ol className="mt-3 divide-y divide-border">
-            {STEPS.map((st) => { const ok = !!s.onboarding.steps[st.id]; return (
-              <li key={st.id} className="flex flex-wrap items-center gap-3 py-2.5">
-                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${ok ? "border-ok bg-ok-bg text-ok" : "border-border"}`} aria-hidden>{ok && <Icon name="check" size={14} />}</span>
-                <div className="min-w-0 flex-1"><p className={`text-sm font-medium ${ok ? "text-muted-foreground line-through" : ""}`}>{st.title}<span className="sr-only">{ok ? " (done)" : ""}</span></p><p className="text-xs text-muted-foreground">{st.body}</p></div>
-                {!ok && <Link href={st.href} className="inline-flex min-h-9 items-center rounded-lg border border-border px-3 text-[13px] hover:bg-muted">{st.cta}</Link>}
-              </li>
-            ); })}
-          </ol>
-        </Card>
+      <PageHeader title="Payables desk" sub={`${open.length} bills waiting, ${usd(total)} at sample FX. ${flagged.length} carry flags and need a written reason.`}
+        actions={<Link href={first[0] ? `/app/invoices/?i=${first[0].id}` : "/app/invoices/"} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90"><Icon name="inbox" size={16} />Start reviewing</Link>} />
+      {!s.onboarding.dismissed && todo && (
+        <div role="region" aria-label="Getting started" className="mb-4 flex flex-wrap items-center gap-x-3 border border-border bg-card px-3 text-sm">
+          <span className="label">Tour {STEPS.filter((x) => s.onboarding.steps[x.id]).length}/{STEPS.length}</span>
+          <Link href={todo.href} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">Next: {todo.title}</Link>
+          <Button variant="ghost" size="sm" className="ml-auto" onClick={() => update((x) => ({ ...x, onboarding: { ...x.onboarding, dismissed: true } }))}>Dismiss</Button>
+        </div>
       )}
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-        <Fig title="Invoices received and decided per day" note={`${a.perDay.reduce((x, d) => x + d.received, 0)} received in 14 days; ${a.perDay.reduce((x, d) => x + d.decided, 0)} decided.`}
-          table={{ head: ["Day", "Received", "Decided"], rows: a.perDay.map((d) => [d.day, d.received, d.decided]) }}>
-          <LineChart label={`Line chart of invoices received and decided per day over 14 days. Today ${a.perDay.at(-1)?.received} received.`} aLabel="Received" bLabel="Decided" data={a.perDay.map((d) => ({ x: d.day, a: d.received, b: d.decided }))} />
-        </Fig>
-        <Card>
-          <h2 className="font-display text-lg font-semibold">Needs attention</h2>
-          {attention.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nothing is flagged or due within three days.</p> :
-            <ul className="mt-2 divide-y divide-border">{attention.map((r) => { const d = dueIn(r, now); return (
-              <li key={r.id}><Link href={`/app/invoices/?i=${r.id}`} className="flex min-h-11 items-center justify-between gap-2 py-2 text-sm hover:underline"><span className="min-w-0"><span className="block truncate font-medium">{r.inv.vendor || r.docName}</span><span className="block text-xs text-muted-foreground">{r.id} · {r.status === "unreadable" ? "unreadable" : money(r.inv.total, r.inv.currency)}</span></span><Badge tone={isFlagged(s, r) ? "warn" : d.tone}>{isFlagged(s, r) ? "Flagged" : d.label}</Badge></Link></li>
-            ); })}</ul>}
-        </Card>
-      </div>
-      <Card className="mt-5">
-        <div className="flex items-center justify-between"><h2 className="font-display text-lg font-semibold">Recent activity</h2><Link href="/app/audit/" className="text-sm text-accent underline">Full audit log</Link></div>
-        <ul className="mt-2 divide-y divide-border">{feed.map((e) => <li key={e.id} className="flex flex-wrap justify-between gap-2 py-2 text-sm"><span><span className="font-medium">{e.event}</span> <span className="text-muted-foreground">· {e.ref} · {e.actor}</span></span><span className="text-xs text-muted-foreground">{timeAgo(e.at, now)}</span></li>)}</ul>
-      </Card>
+      <section aria-labelledby="due-h" className="border border-foreground/80 bg-card">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-4 py-3"><h2 id="due-h" className="font-display text-lg font-bold">When the money falls due</h2>
+          <p className="flex items-center gap-3 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><span aria-hidden className="size-3 bg-primary" />Clean</span><span className="flex items-center gap-1.5"><span aria-hidden className="hatch size-3 border border-bad" />Flagged</span><span>Each block is one bill</span></p></div>
+        <ol className="grid grid-cols-5 divide-x divide-border">
+          {cols.map((c, i) => (
+            <li key={c.label} className="flex min-w-0 flex-col">
+              <div className="flex h-44 flex-col-reverse gap-[3px] px-1.5 pt-3 sm:h-52 sm:px-4">
+                {c.rows.filter((r) => val(r) > 0).map((r) => { const bad = isFlagged(s, r); return (
+                  <Link key={r.id} href={`/app/invoices/?i=${r.id}`} title={`${r.inv.vendor} · ${money(r.inv.total, r.inv.currency)}`} aria-label={`${r.id} ${r.inv.vendor} ${money(r.inv.total, r.inv.currency)}${bad ? ", flagged" : ""}`}
+                    style={{ flexGrow: 0, height: `${(val(r) / max) * 100}%`, minHeight: 8, animationDelay: `${i * 70}ms` }}
+                    className={cn("grow-up block w-full border hover:brightness-125", bad ? "hatch border-bad bg-bad-bg" : "border-primary bg-primary")} />
+                ); })}
+              </div>
+              <div className="border-t-2 border-foreground/80 px-1.5 py-2 sm:px-4"><p className={cn("label !text-[10px] sm:!text-[11px]", i === 0 && c.rows.length > 0 && "!text-bad")}>{c.label}</p>
+                <p className="num text-xs font-semibold sm:text-lg">{usd(c.sum)}</p><p className="text-[11px] text-muted-foreground">{c.rows.length} bill{c.rows.length === 1 ? "" : "s"}</p></div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      <Dialog open={welcome} onClose={() => update((x) => markStep(x, "welcome"))} title={`Welcome, ${user.name.split(" ")[0]}`}>
-        <p className="text-sm text-muted-foreground">This is a sample workspace: a made-up firm processing bills for a made-up dental group. The model only reads the invoice; code checks it; a person approves. Three things to try:</p>
-        <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm"><li>Open a flagged invoice (the duplicate or the total mismatch) and see which check fired.</li><li>Press <kbd className="rounded border border-border px-1">⌘K</kbd> to jump anywhere.</li><li>Approve something, then look at Exports and the Audit log.</li></ol>
-        <div className="mt-4 flex justify-end"><Button onClick={() => update((x) => markStep(x, "welcome"))}>Start exploring</Button></div>
-      </Dialog>
+      <div className="mt-5 grid gap-5 xl:grid-cols-[1.7fr_1fr]">
+        <section aria-labelledby="first-h" className="min-w-0 border border-border bg-card">
+          <div className="flex items-baseline justify-between gap-2 border-b border-foreground/80 px-4 py-3"><h2 id="first-h" className="font-display text-lg font-bold">Review these first</h2><Link href="/app/invoices/" className="inline-flex min-h-9 items-center text-sm text-primary underline">Whole ledger</Link></div>
+          {first.length === 0 ? <p className="p-6 text-sm text-muted-foreground">The queue is clear. Add invoices to keep going.</p> : (
+            <ul className="banded">{first.map((r) => { const d = dueIn(r, now); const e = errorsOf(checksFor(s, r)); return (
+              <li key={r.id}><Link href={`/app/invoices/?i=${r.id}`} className="grid min-h-16 grid-cols-[1fr_auto] items-center gap-x-3 px-4 py-2 hover:bg-info-bg sm:grid-cols-[4.5rem_1fr_auto_8rem]">
+                <span className="num hidden text-xs text-muted-foreground sm:block">{r.id}</span>
+                <span className="min-w-0"><span className="block truncate text-sm font-semibold">{r.inv.vendor || r.docName}</span><span className={cn("block truncate text-xs", e.length || r.status === "unreadable" ? "text-bad" : "text-muted-foreground")}>{r.status === "unreadable" ? "Could not be read" : e[0]?.message ?? "All checks passed"}</span></span>
+                <span className={cn("hidden text-xs sm:block", d.tone === "bad" ? "text-bad" : "text-muted-foreground")}>{d.label}</span>
+                <span className="num text-right text-sm font-semibold">{r.status === "unreadable" ? "–" : money(r.inv.total, r.inv.currency)}</span>
+              </Link></li>); })}</ul>)}
+        </section>
+        <div className="min-w-0 space-y-5">
+          <section aria-labelledby="exp-h" className="bg-rail p-5 text-rail-fg">
+            <h2 id="exp-h" className="label !text-rail-dim">Approved, not yet exported</h2>
+            <p className="num mt-2 text-3xl font-semibold">{usd(ready.reduce((a, r) => a + val(r), 0))}</p>
+            <p className="text-sm text-rail-dim">{ready.length} bill{ready.length === 1 ? "" : "s"} ready for a QuickBooks-style or Xero-style file.</p>
+            <Link href="/app/exports/" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-rail-fg px-4 text-sm font-semibold text-rail"><Icon name="download" size={16} />Prepare export</Link>
+          </section>
+          <section aria-labelledby="log-h" className="border border-border bg-card p-4">
+            <div className="flex items-baseline justify-between"><h2 id="log-h" className="font-display text-lg font-bold">Day book</h2><Link href="/app/audit/" className="inline-flex min-h-9 items-center text-sm text-primary underline">Full audit log</Link></div>
+            <ol className="mt-2 border-l-2 border-foreground/70 pl-3">{feed.map((e) => <li key={e.id} className="py-1.5 text-sm"><span className="font-medium">{e.event}</span> <span className="num text-xs text-muted-foreground">{e.ref}</span><span className="block text-xs text-muted-foreground">{e.actor} · {timeAgo(e.at, now)}</span></li>)}</ol>
+          </section>
+        </div>
+      </div>
     </>
   );
 }

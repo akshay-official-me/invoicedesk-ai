@@ -2,10 +2,10 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { can, me, type InvRec } from "@/lib/db";
-import { SORTS, VIEWS, defaultFilters, dueIn, filterInvoices, invoiceRows, isFlagged, money, timeAgo, toCsv, viewCounts, type Filters, type SortKey, type View } from "@/lib/queue";
+import { SORTS, VIEWS, defaultFilters, dueIn, filterInvoices, invoiceRows, isFlagged, money, timeAgo, toCsv, usd, viewCounts, type Filters, type SortKey, type View } from "@/lib/queue";
 import { assign, decide, recordExport, restore } from "@/lib/actions";
 import { quickbooksCsv, xeroCsv } from "@/lib/exports";
-import { checksFor, errorsOf } from "@/lib/rules";
+import { checksFor, errorsOf, usdOf } from "@/lib/rules";
 import { download } from "@/lib/download";
 import { cn } from "@/lib/cn";
 import { Badge, Button, Dialog, Empty, Field, inputCls, PageHeader } from "@/components/kit/ui";
@@ -21,6 +21,7 @@ export function QueuePage() {
   const params = useSearchParams();
   const selId = params.get("i");
   const [f, setF] = useState<Filters>(() => { const v = params.get("view") as View | null; return { ...defaultFilters(), ...(v && VIEWS.some((x) => x.id === v) ? { view: v } : {}) }; });
+  const [more, setMore] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [noteFor, setNoteFor] = useState<"approved" | "rejected" | null>(null);
   const [note, setNote] = useState("");
@@ -80,25 +81,28 @@ export function QueuePage() {
   };
 
   const listPane = (
-    <section aria-label="Invoice list" className={cn("min-w-0", sel && "hidden lg:block")}>
-      <div role="tablist" aria-label="Views" className="flex flex-wrap gap-1.5 pb-2">
+    <section aria-label="Invoice list" className={cn("min-w-0", sel && "hidden 2xl:block")}>
+      <div role="tablist" aria-label="Views" className="mb-3 flex gap-x-1 overflow-x-auto border-b border-foreground/80">
         {VIEWS.map((v) => (
           <button key={v.id} role="tab" aria-selected={f.view === v.id} onClick={() => { setF({ ...f, view: v.id }); setPicked(new Set()); }}
-            className={cn("min-h-9 shrink-0 rounded-full border px-3 text-[13px]", f.view === v.id ? "border-primary bg-primary/12 font-semibold text-primary" : "border-border bg-card hover:bg-muted")}>
+            className={cn("min-h-11 shrink-0 border-b-4 px-2.5 text-[13px]", f.view === v.id ? "border-primary font-bold" : "border-transparent hover:bg-muted")}>
             {v.label} <span className="tnum text-muted-foreground">{counts[v.id]}</span>
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap gap-2">
-        <div className="relative min-w-0 flex-1 basis-40"><Icon name="search" size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+      <div className={cn(!sel && "lg:flex lg:items-start lg:gap-2")}>
+      <div className={cn("flex gap-2", !sel && "lg:flex-1")}>
+        <div className="relative min-w-0 flex-1"><Icon name="search" size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input ref={searchRef} value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} aria-label="Search invoices" placeholder="Vendor, number, PO ( / )" className={cn(inputCls, "pl-9")} /></div>
-        <select aria-label="Sort invoices" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value as SortKey })} className={cn(inputCls, "w-auto")}>{SORTS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
+        <select aria-label="Sort invoices" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value as SortKey })} className={cn(inputCls, "!w-36 shrink-0 sm:!w-44")}>{SORTS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
       </div>
-      <div className="mt-2 flex flex-wrap gap-2">
-        <select aria-label="Filter by vendor" value={f.vendor} onChange={(e) => setF({ ...f, vendor: e.target.value })} className={cn(inputCls, "w-auto min-w-0 flex-1 basis-32")}><option value="all">Any vendor</option>{vendors.map((v) => <option key={v}>{v}</option>)}</select>
-        <select aria-label="Filter by currency" value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value })} className={cn(inputCls, "w-auto flex-1 basis-36")}><option value="all">Any currency</option><option>USD</option><option>GBP</option><option>EUR</option></select>
-        <select aria-label="Filter by assignee" value={f.assignee} onChange={(e) => setF({ ...f, assignee: e.target.value })} className={cn(inputCls, "w-auto flex-1 basis-28")}>
+      <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} className="mt-1 min-h-11 text-sm font-medium text-primary underline underline-offset-4 sm:hidden">{more ? "Hide filters" : "More filters"}</button>
+      <div className={cn("mt-2 flex-wrap gap-2 sm:flex", more ? "flex" : "hidden", !sel && "lg:mt-0 lg:flex-nowrap")}>
+        <select aria-label="Filter by vendor" value={f.vendor} onChange={(e) => setF({ ...f, vendor: e.target.value })} className={cn(inputCls, "min-w-0 flex-1 basis-32", !sel && "lg:!w-40")}><option value="all">Any vendor</option>{vendors.map((v) => <option key={v}>{v}</option>)}</select>
+        <select aria-label="Filter by currency" value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value })} className={cn(inputCls, "min-w-0 flex-1 basis-36", !sel && "lg:!w-36")}><option value="all">Any currency</option><option>USD</option><option>GBP</option><option>EUR</option></select>
+        <select aria-label="Filter by assignee" value={f.assignee} onChange={(e) => setF({ ...f, assignee: e.target.value })} className={cn(inputCls, "min-w-0 flex-1 basis-28", !sel && "lg:!w-32")}>
           <option value="all">Anyone</option><option value="none">Unassigned</option>{s.members.filter((m) => m.status === "active").map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
+      </div>
       </div>
       <div className="mt-3 flex min-h-9 flex-wrap items-center gap-2 text-sm">
         <label className="flex min-h-9 items-center gap-2"><input type="checkbox" className="h-4 w-4" checked={allOn} onChange={() => setPicked(allOn ? new Set() : new Set(rows.map((t) => t.id)))} />{chosen.length ? `${chosen.length} selected` : `${rows.length} invoice${rows.length === 1 ? "" : "s"}`}</label>
@@ -111,22 +115,24 @@ export function QueuePage() {
             <option value="">Export {chosen.length ? "selected" : "list"}…</option><option value="csv">Plain CSV</option><option value="quickbooks">QuickBooks-style CSV</option><option value="xero">Xero-style CSV</option></select>
         </div>
       </div>
-      <ul className="mt-2 space-y-1.5">
+      <div className="mt-2 border border-foreground/70 bg-card">
+        {!sel && <div aria-hidden className="label hidden grid-cols-[2.75rem_5rem_minmax(0,1fr)_9rem_7rem_9rem] gap-2 border-b border-foreground/70 py-2 pr-3 lg:grid"><span /><span>Ref</span><span>Vendor · invoice</span><span>Status</span><span>Due</span><span className="text-right">Amount</span></div>}
+      <ul className="banded">
         {rows.length === 0 && <li><Empty title="Nothing here" body={f.q ? "No invoice matches your search. Try a vendor name, invoice number or PO." : "This view is empty. Nice work, or try another view."} action={<Button variant="outline" onClick={() => setF(defaultFilters())}>Reset filters</Button>} /></li>}
-        {rows.map((t) => <Row key={t.id} t={t} active={t.id === selId} checked={picked.has(t.id)} onCheck={() => toggle(t.id)} onOpen={() => select(t.id)} />)}
+        {rows.map((t) => <Row key={t.id} wide={!sel} t={t} active={t.id === selId} checked={picked.has(t.id)} onCheck={() => toggle(t.id)} onOpen={() => select(t.id)} />)}
       </ul>
+        {rows.length > 0 && <div className="flex justify-between border-t-[3px] border-double border-foreground px-3 py-2 text-sm font-semibold"><span>Total shown, at sample FX</span><span className="num">{usd(rows.reduce((a, r) => a + (r.status === "unreadable" ? 0 : usdOf(r)), 0))}</span></div>}
+      </div>
     </section>
   );
 
   return (
     <>
-      <PageHeader title="Invoices" sub="Every invoice, extracted and checked. Open one to compare each field with its source, see the checks that fired and approve or reject." actions={<Button onClick={() => router.push("/app/upload/")}><Icon name="plus" size={16} />Add invoices</Button>} />
-      <div className="grid gap-5 lg:grid-cols-[minmax(320px,400px)_1fr]">
+      {!sel ? <PageHeader title="Invoice ledger" sub="Every bill, extracted and checked. Open a line to compare each field with its source." actions={<Button onClick={() => router.push("/app/upload/")}><Icon name="plus" size={16} />Add invoices</Button>} /> :
+        <div className="mb-3 flex min-h-11 items-center justify-between gap-2"><h1 className="label">Invoice review</h1><Button variant="outline" size="sm" onClick={() => select(null)}><Icon name="chevron" size={14} className="rotate-180" />Back to ledger</Button></div>}
+      <div className={cn(sel && "grid gap-5 2xl:grid-cols-[320px_minmax(0,1fr)]")}>
         {listPane}
-        <div className={cn("min-w-0", !sel && "hidden lg:block")}>
-          {sel ? <InvoiceDetail key={sel.id} rec={sel} onBack={() => select(null)} onNext={() => { const i = rows.findIndex((r) => r.id === sel.id); const n = rows[i + 1] ?? rows[i - 1]; select(n && n.id !== sel.id ? n.id : null); }} /> :
-            <Empty title="Select an invoice" body="Pick one on the left (or press j to start). Fields below the confidence threshold are marked “check” and the source text is highlighted." action={rows[0] && <Button onClick={() => select(rows[0].id)}>Open the first invoice</Button>} />}
-        </div>
+        {sel && <div className="rise min-w-0"><InvoiceDetail key={sel.id} rec={sel} onNext={() => { const i = rows.findIndex((r) => r.id === sel.id); const n = rows[i + 1] ?? rows[i - 1]; select(n && n.id !== sel.id ? n.id : null); }} /></div>}
       </div>
       <Dialog open={!!noteFor} onClose={() => setNoteFor(null)} title={noteFor === "approved" ? `Approve ${chosen.length} invoices` : `Reject ${chosen.length} invoices`}>
         <form onSubmit={(e) => { e.preventDefault(); if (noteFor) bulkDecide(noteFor); }} className="space-y-3">
@@ -139,25 +145,24 @@ export function QueuePage() {
   );
 }
 
-function Row({ t, active, checked, onCheck, onOpen }: { t: InvRec; active: boolean; checked: boolean; onCheck: () => void; onOpen: () => void }) {
+function Row({ t, active, checked, wide, onCheck, onOpen }: { t: InvRec; active: boolean; checked: boolean; wide: boolean; onCheck: () => void; onOpen: () => void }) {
   const { s, now } = useWorkspace();
   const flagged = isFlagged(s, t);
   const errs = errorsOf(checksFor(s, t)).length;
   const due = dueIn(t, now);
   const who = s.members.find((m) => m.id === t.assignee);
   const pending = t.status === "review" || t.status === "unreadable";
+  const status = t.status === "approved" ? <Badge tone="ok">Approved</Badge> : t.status === "rejected" ? <Badge tone="bad">Rejected</Badge> : t.status === "unreadable" ? <Badge tone="bad">Unreadable</Badge> : flagged ? <Badge tone="warn">{errs} flag{errs > 1 ? "s" : ""}</Badge> : <Badge tone="info">Ready</Badge>;
+  const dueText = pending && t.inv.due ? due.label : t.inv.due || "–";
   return (
-    <li className={cn("flex items-start gap-2 rounded-xl border p-2.5", active ? "border-primary bg-primary/8" : "border-border bg-card")}>
-      <label className="flex min-h-11 min-w-8 items-center justify-center"><input type="checkbox" className="h-4 w-4" checked={checked} onChange={onCheck} aria-label={`Select ${t.id} ${t.inv.vendor || t.docName}`} /></label>
-      <button onClick={onOpen} aria-current={active ? "true" : undefined} className="min-h-11 min-w-0 flex-1 text-left">
-        <span className="flex items-baseline justify-between gap-2"><span className="truncate text-sm font-semibold">{t.inv.vendor || t.docName}</span><span className="tnum shrink-0 text-sm font-semibold">{t.status === "unreadable" ? "–" : money(t.inv.total, t.inv.currency)}</span></span>
-        <span className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground"><span className="truncate">{t.id} · {t.inv.number || "no number"}</span><span className="shrink-0">{timeAgo(t.receivedAt, now)}</span></span>
-        <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-          {t.status === "approved" ? <Badge tone="ok">Approved</Badge> : t.status === "rejected" ? <Badge tone="bad">Rejected</Badge> : t.status === "unreadable" ? <Badge tone="bad">Unreadable</Badge> : flagged ? <Badge tone="warn">{errs} flag{errs > 1 ? "s" : ""}</Badge> : <Badge tone="info">Ready</Badge>}
-          {pending && t.inv.due && due.tone !== "neutral" && <Badge tone={due.tone}><Icon name="clock" size={11} />{due.label}</Badge>}
-          {t.exportedAt && <Badge>Exported</Badge>}
-          {who && <span className="ml-auto flex h-6 w-6 items-center justify-center rounded-full bg-muted text-[10px] font-semibold" title={who.name} aria-label={`Assigned to ${who.name}`}>{who.name.split(" ").map((w) => w[0]).join("")}</span>}
-        </span>
+    <li className={cn("flex items-stretch border-b border-border/70 border-l-4 last:border-b-0 hover:!bg-info-bg", active ? "border-l-primary !bg-info-bg" : flagged && pending ? "border-l-bad" : "border-l-transparent")}>
+      <label className="flex min-h-14 w-10 shrink-0 items-center justify-center"><input type="checkbox" className="h-4 w-4" checked={checked} onChange={onCheck} aria-label={`Select ${t.id} ${t.inv.vendor || t.docName}`} /></label>
+      <button onClick={onOpen} aria-current={active ? "true" : undefined} className={cn("grid min-h-14 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 py-2 pr-3 text-left", wide && "lg:grid-cols-[5rem_minmax(0,1fr)_9rem_7rem_9rem]")}>
+        {wide && <span className="num hidden text-xs text-muted-foreground lg:block">{t.id}</span>}
+        <span className="min-w-0"><span className="block truncate text-sm font-semibold">{t.inv.vendor || t.docName}</span><span className="num block truncate text-[11px] text-muted-foreground">{t.inv.number || "no number"} · {timeAgo(t.receivedAt, now)}{who ? ` · ${who.name.split(" ")[0]}` : ""}{t.exportedAt ? " · exported" : ""}</span></span>
+        {wide && <span className="hidden lg:block">{status}</span>}
+        {wide && <span className={cn("hidden text-xs lg:block", pending && due.tone === "bad" ? "font-semibold text-bad" : "text-muted-foreground")}>{dueText}</span>}
+        <span className="text-right"><span className="num block text-sm font-semibold">{t.status === "unreadable" ? "–" : money(t.inv.total, t.inv.currency)}</span><span className={cn("block", wide && "lg:hidden")}>{status}</span></span>
       </button>
     </li>
   );

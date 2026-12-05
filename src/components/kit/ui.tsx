@@ -24,7 +24,7 @@ export function Card({ className, ...p }: HTMLAttributes<HTMLDivElement>) {
 type Tone = "neutral" | "ok" | "warn" | "bad" | "info" | "accent";
 const TONES: Record<Tone, string> = { neutral: "bg-muted text-muted-foreground", ok: "bg-ok-bg text-ok", warn: "bg-warn-bg text-warn", bad: "bg-bad-bg text-bad", info: "bg-info-bg text-info", accent: "bg-accent/15 text-accent" };
 export function Badge({ tone = "neutral", className, ...p }: HTMLAttributes<HTMLSpanElement> & { tone?: Tone }) {
-  return <span {...p} className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", TONES[tone], className)} />;
+  return <span {...p} className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-sm px-1.5 py-0.5 font-mono text-[11px] font-medium", TONES[tone], className)} />;
 }
 export const Skeleton = ({ className }: { className?: string }) => <div aria-hidden className={cn("skeleton h-4 w-full", className)} />;
 
@@ -35,8 +35,8 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 
 export function PageHeader({ title, sub, actions }: { title: string; sub?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0"><h1 className="font-display text-2xl font-semibold sm:text-3xl">{title}</h1>{sub && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{sub}</p>}</div>
+    <div className="rule-double mb-5 flex flex-wrap items-end justify-between gap-3 pb-3">
+      <div className="min-w-0"><h1 className="font-display text-2xl font-bold sm:text-[2rem]">{title}</h1>{sub && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{sub}</p>}</div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );

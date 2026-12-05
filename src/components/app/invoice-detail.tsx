@@ -13,6 +13,7 @@ import { cn } from "@/lib/cn";
 import { Badge, Button, Card, ErrorBox, inputCls } from "@/components/kit/ui";
 import { Icon } from "@/components/kit/icons";
 import { useToast } from "@/components/kit/toast";
+import { SourceSheet } from "./source-sheet";
 import { useWorkspace } from "./workspace";
 
 const NUMERIC: FieldKey[] = ["subtotal", "tax", "total"];
@@ -20,7 +21,7 @@ const FIELDS: FieldKey[] = ["vendor", "taxId", "number", "date", "due", "po", "c
 const STEPS = ["Reading the document", "Finding fields and line items", "Scoring each field", "Running the deterministic checks"];
 type Phase = "idle" | "running" | "done" | "error";
 
-export function InvoiceDetail({ rec, onBack, onNext }: { rec: InvRec; onBack: () => void; onNext: () => void }) {
+export function InvoiceDetail({ rec, onNext }: { rec: InvRec; onNext: () => void }) {
   const { s, update, now } = useWorkspace();
   const toast = useToast();
   const ai = useAISettings();
@@ -33,6 +34,7 @@ export function InvoiceDetail({ rec, onBack, onNext }: { rec: InvRec; onBack: ()
   const route = approverFor(s, rec);
   const allowed = canApproveAmount(s, user.role, usdVal);
   const min = s.settings.confidenceMin;
+  const [active, setActive] = useState<FieldKey | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [step, setStep] = useState(0);
   const [err, setErr] = useState<string | null>(null);
@@ -126,14 +128,13 @@ export function InvoiceDetail({ rec, onBack, onNext }: { rec: InvRec; onBack: ()
 
   return (
     <div className="space-y-4">
-      <Card className="p-4">
+      <Card className="rule-double border-x-0 border-t-0 bg-transparent px-0 pb-3 pt-0">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <button onClick={onBack} className="mb-1 flex min-h-9 items-center gap-1 text-sm text-muted-foreground hover:text-foreground lg:hidden"><Icon name="chevron" size={14} className="rotate-180" />All invoices</button>
-            <h2 className="font-display text-xl font-semibold">{rec.inv.vendor || rec.docName}</h2>
+            <h2 className="font-display text-2xl font-bold">{rec.inv.vendor || rec.docName}</h2>
             <p className="text-sm text-muted-foreground">{rec.id} · {rec.inv.number || "no number"} · received {timeAgo(rec.receivedAt, now)} via {rec.channel} · {rec.docName}</p>
           </div>
-          <div className="sm:text-right"><p className="tnum text-2xl font-semibold">{rec.status === "unreadable" ? "–" : money(rec.inv.total, rec.inv.currency)}</p>
+          <div className="sm:text-right"><p className="num text-3xl font-semibold">{rec.status === "unreadable" ? "–" : money(rec.inv.total, rec.inv.currency)}</p>
             <p className="text-xs text-muted-foreground">{rec.inv.currency && rec.inv.currency !== "USD" ? `≈ ${usd(usdVal)} at sample FX · ` : ""}{pending && rec.inv.due ? due.label : rec.inv.due ? `due ${rec.inv.due}` : ""}</p></div>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -156,12 +157,18 @@ export function InvoiceDetail({ rec, onBack, onNext }: { rec: InvRec; onBack: ()
       )}
       {(phase === "error" || (rec.error && rec.status === "unreadable")) && <ErrorBox onRetry={canEdit ? () => void runExtraction(src, "retry") : undefined}>{err ?? rec.error}. {live ? "Check your key and model, or edit the source and re-run." : "The demo extractor reads “Label: value” text and CSV. Edit the source and re-run, or paste a clearer copy."}</ErrorBox>}
 
-      <div className="grid gap-4 2xl:grid-cols-2">
-        <Card className="min-w-0 p-4">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
+        <div className="sheet min-w-0 border border-border">
+          <div className="perf" aria-hidden />
+          <div className="px-4 pb-4 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Source document</h3><span className="text-xs text-muted-foreground">Highlights show where each field was found</span></div>
-          <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed" tabIndex={0} aria-label="Source text with highlighted fields">
-            {segs.map((g, i) => g.field ? <mark key={i} title={FIELD_LABEL[g.field]} className={cn("rounded px-0.5", g.low ? "bg-warn-bg text-warn underline decoration-dotted" : "bg-primary/20 text-foreground")}>{g.text}</mark> : <span key={i}>{g.text}</span>)}
-          </pre>
+          <div className="relative mt-3 border-t border-foreground/70 pt-2" role="region" aria-label="Source text with highlighted fields">
+            <SourceSheet segs={segs} active={active} onPick={(k) => document.getElementById(`f-${k}`)?.focus()} />
+          </div>
+          <div className="mt-3 flex min-h-12 justify-end pr-2" aria-hidden>
+            {rec.status === "approved" ? <span key="a" className="stamp text-ok">Approved</span> : rec.status === "rejected" ? <span key="r" className="stamp text-bad">Rejected</span> : rec.status === "unreadable" ? <span className="stamp text-bad">Unreadable</span> : errs.length ? <span className="stamp text-bad">Hold · {errs.length} flag{errs.length > 1 ? "s" : ""}</span> : <span className="stamp text-primary">Checks pass</span>}
+          </div>
           {canEdit && <details className="mt-3"><summary className="min-h-9 cursor-pointer py-1.5 text-sm font-medium text-accent">Edit the source and re-run extraction</summary>
             <label className="mt-1 block text-xs text-muted-foreground" htmlFor="src">Fix a typo or paste a cleaner copy ({src.length}/6000)</label>
             <textarea id="src" rows={7} value={src} maxLength={6000} onChange={(e) => setSrc(e.target.value)} className={cn(inputCls, "mt-1 py-2 font-mono text-xs")} />
@@ -169,19 +176,8 @@ export function InvoiceDetail({ rec, onBack, onNext }: { rec: InvRec; onBack: ()
             <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" onClick={() => void runExtraction(src, src === rec.body ? "re-run" : "re-run after editing the source")} disabled={phase === "running"}><Icon name="refresh" size={14} />{phase === "running" ? "Extracting…" : "Re-run extraction"} (r)</Button>
               {live && <span className="self-center text-xs text-muted-foreground">Sends this text to your provider with your key.</span>}</div></details>}
           {!canEdit && pending && <p className="mt-2 text-xs text-muted-foreground">Read-only for your role.</p>}
-        </Card>
-
-        <Card className="min-w-0 p-4">
-          <h3 className="text-sm font-semibold">Extracted fields</h3>
-          <p className="text-xs text-muted-foreground">Confidence is rule-based (exact match in the source, inferred, or missing), not a model score. Below {Math.round(min * 100)}% is marked “check” (change on Rules).</p>
-          <dl className="mt-3 grid gap-2.5 sm:grid-cols-2">
-            {FIELDS.map((k) => { const cur = fieldValue(rec.inv, k); const changed = cur !== fieldValue(rec.orig, k); return (
-              <div key={k}><dt className="flex items-center justify-between gap-2 text-xs"><label htmlFor={`f-${k}`} className="font-medium">{FIELD_LABEL[k]}</label>{changed ? <Badge tone="info">edited</Badge> : confBadge(k)}</dt>
-                <dd><input id={`f-${k}`} key={`${k}-${cur}`} defaultValue={cur} disabled={!canEdit} inputMode={NUMERIC.includes(k) ? "decimal" : undefined} maxLength={80} onBlur={(e) => setField(k, e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-                  className={cn(inputCls, "mt-1 min-h-10", (rec.conf[k] ?? 0) < min && !changed && "border-warn")} /></dd></div>); })}
-          </dl>
-        </Card>
-      </div>
+        </div>
+        </div>
 
       <Card className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Line items</h3>{canEdit && rec.inv.items.length > 0 && <Button size="sm" variant="outline" onClick={recalc}>Recalculate totals from lines</Button>}</div>
@@ -196,8 +192,9 @@ export function InvoiceDetail({ rec, onBack, onNext }: { rec: InvRec; onBack: ()
                 <td className="tnum text-right">{money(it.amount, rec.inv.currency)}</td></tr>))}</tbody></table></div>)}
       </Card>
 
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Card className="p-4">
+        </div>
+        <div className="min-w-0 space-y-4">
+        <Card className={cn("border-t-4 p-4", errs.length || rec.status === "unreadable" ? "border-t-bad" : "border-t-ok")}>
           <h3 className="text-sm font-semibold">Checks (plain code, not the model)</h3>
           <p className="text-xs text-muted-foreground">PO matching is 2-way (invoice against purchase order). No goods-receipt data here, so it is not 3-way.</p>
           <ul className="mt-2 space-y-1.5">
@@ -205,6 +202,28 @@ export function InvoiceDetail({ rec, onBack, onNext }: { rec: InvRec; onBack: ()
             {checks.length === 0 && rec.status !== "unreadable" && <li className="text-sm text-ok">All checks passed.</li>}
             {checks.map((c) => <li key={c.id} className="flex gap-2 text-sm"><Badge tone={c.severity === "error" ? "bad" : "warn"} className="shrink-0 self-start">{c.severity === "error" ? "flag" : "note"}</Badge><span>{c.message}</span></li>)}
           </ul>
+        </Card>
+      {pending && (
+        <Card className="p-4">
+          <h3 className="text-sm font-semibold">Decision</h3>
+          {!can(user.role, "approve") ? <p className="mt-2 text-sm text-muted-foreground" role="status">Your role ({ROLE_LABEL[user.role]}) is read-only: approving and editing are disabled.</p> : <>
+            {!allowed && <p className="mt-2 rounded-lg bg-warn-bg px-3 py-2 text-sm text-warn" role="status">This is over your ${s.settings.clerkLimitUsd.toLocaleString("en-US")} approval limit. A Controller has to approve it.{controller && s.me !== controller.id && <button className="ml-2 min-h-9 font-medium underline" onClick={() => { update((x) => assign(x, [rec.id], controller.id)); toast(`Handed to ${controller.name}`); }}>Hand to {controller.name}</button>}</p>}
+            <label className="mt-2 block text-xs font-medium" htmlFor="note">Note {errs.length > 0 && s.settings.requireNote ? "(required: this invoice has flags)" : "(optional)"}</label>
+            <textarea id="note" rows={2} value={note} maxLength={300} onChange={(e) => { setNote(e.target.value); setNoteErr(null); }} className={cn(inputCls, "mt-1 py-2")} aria-invalid={!!noteErr} />
+            {noteErr && <p role="alert" className="mt-1 text-sm text-bad">{noteErr}</p>}
+            <div className="mt-3 flex flex-wrap gap-2"><Button onClick={() => doDecide("approved")} disabled={!allowed || rec.status === "unreadable"}><Icon name="check" size={16} />Approve (a)</Button><Button variant="danger" onClick={() => doDecide("rejected")}>Reject (x)</Button></div></>}
+        </Card>
+      )}
+
+        <Card className="min-w-0 p-4">
+          <h3 className="text-sm font-semibold">Extracted fields</h3>
+          <p className="text-xs text-muted-foreground">Confidence is rule-based (exact match in the source, inferred, or missing), not a model score. Below {Math.round(min * 100)}% is marked “check” (change on Rules).</p>
+          <dl className="mt-3 grid gap-x-3 gap-y-2.5 sm:grid-cols-2" onFocus={(e) => { const id = (e.target as HTMLElement).id; if (id.startsWith("f-")) setActive(id.slice(2) as FieldKey); }} onBlur={() => setActive(null)}>
+            {FIELDS.map((k) => { const cur = fieldValue(rec.inv, k); const changed = cur !== fieldValue(rec.orig, k); return (
+              <div key={k} className={cn("min-w-0", k === "vendor" && "sm:col-span-2")} onMouseEnter={() => setActive(k)} onMouseLeave={() => setActive(null)}><dt className="flex items-center justify-between gap-2 text-xs"><label htmlFor={`f-${k}`} className="font-medium">{FIELD_LABEL[k]}</label>{changed ? <Badge tone="info">edited</Badge> : confBadge(k)}</dt>
+                <dd><input id={`f-${k}`} key={`${k}-${cur}`} defaultValue={cur} disabled={!canEdit} inputMode={NUMERIC.includes(k) ? "decimal" : undefined} maxLength={80} onBlur={(e) => setField(k, e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                  className={cn(inputCls, "mt-1 min-h-10", (rec.conf[k] ?? 0) < min && !changed && "border-warn")} /></dd></div>); })}
+          </dl>
         </Card>
         <Card className="p-4">
           <h3 className="text-sm font-semibold">Coding and routing</h3>
@@ -217,19 +236,8 @@ export function InvoiceDetail({ rec, onBack, onNext }: { rec: InvRec; onBack: ()
           {pending && <select id="asg" value={rec.assignee ?? ""} disabled={!can(user.role, "assign")} onChange={(e) => { update((x) => assign(x, [rec.id], e.target.value || null)); toast("Assignment saved"); }} className={cn(inputCls, "mt-1")}>
             <option value="">Unassigned</option>{s.members.filter((m) => m.status === "active").map((m) => <option key={m.id} value={m.id}>{m.name} · {ROLE_LABEL[m.role]}</option>)}</select>}
         </Card>
+        </div>
       </div>
-
-      {pending && (
-        <Card className="p-4">
-          <h3 className="text-sm font-semibold">Decision</h3>
-          {!can(user.role, "approve") ? <p className="mt-2 text-sm text-muted-foreground" role="status">Your role ({ROLE_LABEL[user.role]}) is read-only: approving and editing are disabled.</p> : <>
-            {!allowed && <p className="mt-2 rounded-lg bg-warn-bg px-3 py-2 text-sm text-warn" role="status">This is over your ${s.settings.clerkLimitUsd.toLocaleString("en-US")} approval limit. A Controller has to approve it.{controller && s.me !== controller.id && <button className="ml-2 min-h-9 font-medium underline" onClick={() => { update((x) => assign(x, [rec.id], controller.id)); toast(`Handed to ${controller.name}`); }}>Hand to {controller.name}</button>}</p>}
-            <label className="mt-2 block text-xs font-medium" htmlFor="note">Note {errs.length > 0 && s.settings.requireNote ? "(required: this invoice has flags)" : "(optional)"}</label>
-            <textarea id="note" rows={2} value={note} maxLength={300} onChange={(e) => { setNote(e.target.value); setNoteErr(null); }} className={cn(inputCls, "mt-1 py-2")} aria-invalid={!!noteErr} />
-            {noteErr && <p role="alert" className="mt-1 text-sm text-bad">{noteErr}</p>}
-            <div className="mt-3 flex flex-wrap gap-2"><Button onClick={() => doDecide("approved")} disabled={!allowed || rec.status === "unreadable"}><Icon name="check" size={16} />Approve (a)</Button><Button variant="danger" onClick={() => doDecide("rejected")}>Reject (x)</Button></div></>}
-        </Card>
-      )}
 
       <Card className="p-4">
         <h3 className="text-sm font-semibold">Notes and history</h3>

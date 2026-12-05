@@ -13,7 +13,7 @@ import { ToastProvider, useToast } from "@/components/kit/toast";
 import { WorkspaceCtx } from "./workspace";
 
 const NAV = [
-  { href: "/app/", label: "Overview", icon: "home" },
+  { href: "/app/", label: "Payables desk", icon: "home" },
   { href: "/app/invoices/", label: "Invoices", icon: "inbox" },
   { href: "/app/upload/", label: "Add invoices", icon: "upload" },
   { href: "/app/vendors/", label: "Vendors", icon: "users" },
@@ -28,7 +28,7 @@ const NAV2 = [
   { href: "/app/billing/", label: "Usage & billing", icon: "card" },
   { href: "/app/settings/", label: "Settings", icon: "gear" },
 ] as const;
-const LABELS: Record<string, string> = { app: "Workspace", invoices: "Invoices", upload: "Add invoices", vendors: "Vendors", rules: "Rules", analytics: "Analytics", exports: "Exports", audit: "Audit log", team: "Team & roles", integrations: "Integrations & API", billing: "Usage & billing", settings: "Settings" };
+const LABELS: Record<string, string> = { app: "Desk", invoices: "Invoices", upload: "Add invoices", vendors: "Vendors", rules: "Rules", analytics: "Analytics", exports: "Exports", audit: "Audit log", team: "Team & roles", integrations: "Integrations & API", billing: "Usage & billing", settings: "Settings" };
 
 export function AppShell({ children }: { children: ReactNode }) {
   return <ToastProvider><Inner>{children}</Inner></ToastProvider>;
@@ -63,7 +63,7 @@ function Inner({ children }: { children: ReactNode }) {
   if (!s || !s.me) {
     return (
       <div className="flex min-h-screen" aria-busy="true" aria-label="Loading workspace">
-        <div className="hidden w-60 shrink-0 border-r border-border bg-sidebar p-4 lg:block">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="mb-3 h-8" />)}</div>
+        <div className="hidden w-[84px] shrink-0 bg-rail p-2 lg:block">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="mb-3 h-8" />)}</div>
         <div className="flex-1 space-y-4 p-6"><Skeleton className="h-8 w-1/3" /><Skeleton className="h-28" /><Skeleton className="h-64" /></div>
       </div>
     );
@@ -77,22 +77,30 @@ function Inner({ children }: { children: ReactNode }) {
 
   const navLink = (n: { href: string; label: string; icon: string }) => (
     <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined}
-      className={cn("flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm", active(n.href) ? "bg-primary/12 font-semibold text-primary" : "text-foreground/80 hover:bg-muted")}>
+      className={cn("flex min-h-11 items-center gap-3 border-l-4 px-3 text-sm", active(n.href) ? "border-primary bg-info-bg font-semibold" : "border-transparent hover:bg-muted")}>
       <Icon name={n.icon} /><span className="flex-1">{n.label}</span>
-      {n.label === "Invoices" && openCount > 0 && <span className="tnum rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-background">{openCount}</span>}
+      {n.href === "/app/invoices/" && openCount > 0 && <span className="num bg-accent px-1.5 text-xs font-semibold text-background">{openCount}</span>}
     </Link>
   );
-  const sidebar = (
-    <nav aria-label="Main" className="flex h-full flex-col gap-1 overflow-y-auto p-3">
-      <Link href="/app/" className="mb-3 flex min-h-11 items-center gap-2.5 px-2"><Mark /><span className="font-display text-lg font-semibold">InvoiceDesk</span></Link>
+  const RAIL = ["/app/", "/app/invoices/", "/app/upload/", "/app/vendors/", "/app/analytics/", "/app/exports/", "/app/audit/"];
+  const SHORT: Record<string, string> = { "/app/": "Desk", "/app/invoices/": "Ledger", "/app/upload/": "Add", "/app/vendors/": "Vendors", "/app/analytics/": "Analytics", "/app/exports/": "Exports", "/app/audit/": "Audit" };
+  const all = [...NAV, ...NAV2];
+  const tab = (href: string) => { const n = all.find((x) => x.href === href)!; const on = active(href); return (
+    <Link key={href} href={href} aria-current={on ? "page" : undefined} className={cn("relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium lg:flex-none", on ? "bg-rail-fg text-rail" : "text-rail-dim hover:text-rail-fg")}>
+      <Icon name={n.icon} />{SHORT[href]}
+      {href === "/app/invoices/" && openCount > 0 && <span className="num absolute right-1.5 top-1.5 bg-accent px-1 text-[10px] leading-4 text-background">{openCount}</span>}
+    </Link>
+  ); };
+  const more = (
+    <button onClick={() => setNavOpen(true)} aria-label="Open navigation" aria-expanded={navOpen} className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium text-rail-dim hover:text-rail-fg lg:flex-none"><Icon name="menu" />More</button>
+  );
+  const drawer = (
+    <nav aria-label="All pages" className="flex h-full flex-col gap-0.5 overflow-y-auto py-3">
+      <p className="rule-double mx-3 mb-2 flex items-center gap-2.5 pb-3"><Mark /><span className="font-display text-lg font-bold">InvoiceDesk</span></p>
       {NAV.map(navLink)}
-      <p className="mt-4 px-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Workspace</p>
+      <p className="label mt-4 px-4">Workspace</p>
       {NAV2.map(navLink)}
-      <div className="mt-auto rounded-lg border border-border bg-card p-3 text-xs text-muted-foreground">
-        <p className="font-medium text-foreground">{s.settings.workspace}</p>
-        <p>Sample data · fictional client</p>
-        <p className="mt-1">Press <kbd className="rounded border border-border px-1">⌘K</kbd> or <kbd className="rounded border border-border px-1">?</kbd></p>
-      </div>
+      <p className="mt-auto px-4 pt-4 text-xs text-muted-foreground">{s.settings.workspace} · sample data, fictional client</p>
     </nav>
   );
 
@@ -100,29 +108,36 @@ function Inner({ children }: { children: ReactNode }) {
     <WorkspaceCtx.Provider value={{ s, update, now, setCrumb, openPalette }}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2">Skip to content</a>
       <div className="flex min-h-screen">
-        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-border bg-sidebar lg:block">{sidebar}</aside>
+        <nav aria-label="Main" className="no-print sticky top-0 hidden h-screen w-[84px] shrink-0 flex-col overflow-y-auto bg-rail lg:flex">
+          <Link href="/app/" aria-label="InvoiceDesk home" className="flex min-h-16 items-center justify-center"><Mark /></Link>
+          {RAIL.map(tab)}
+          <span className="flex-1" />{more}
+        </nav>
+        <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-40 flex bg-rail pb-[env(safe-area-inset-bottom)] lg:hidden">
+          {["/app/", "/app/invoices/", "/app/upload/", "/app/exports/"].map(tab)}{more}
+        </nav>
         {navOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation" onKeyDown={(e) => e.key === "Escape" && setNavOpen(false)}>
+          <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Navigation" onKeyDown={(e) => e.key === "Escape" && setNavOpen(false)}>
             <button className="absolute inset-0 bg-black/50" aria-label="Close navigation" onClick={() => setNavOpen(false)} />
-            <div className="slidein absolute inset-y-0 left-0 w-72 max-w-[85%] bg-sidebar shadow-xl">{sidebar}</div>
+            <div className="slidein absolute inset-y-0 right-0 w-72 max-w-[85%] bg-card shadow-xl lg:left-[84px] lg:right-auto">{drawer}</div>
           </div>
         )}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur sm:px-5">
-            <button className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card lg:hidden" aria-label="Open navigation" onClick={() => setNavOpen(true)}><Icon name="menu" /></button>
-            <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 text-sm sm:block">
-              <ol className="flex items-center gap-1.5 text-muted-foreground">
+        <div className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0">
+          <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-foreground/80 bg-background/95 px-3 backdrop-blur sm:px-5">
+            <Link href="/app/" className="flex min-h-11 items-center lg:hidden" aria-label="InvoiceDesk home"><Mark /></Link>
+            <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
+              <p className="label hidden truncate sm:block">{s.settings.workspace} · sample books</p>
+              <ol className="flex items-center gap-1.5 truncate text-sm">
                 {crumbs.map((c, i) => (
                   <li key={c.href} className="flex items-center gap-1.5">
                     {i > 0 && <Icon name="chevron" size={12} />}
-                    {i === crumbs.length - 1 && !crumb ? <span aria-current="page" className="font-medium text-foreground">{c.label}</span> : <Link href={c.href} className="hover:text-foreground hover:underline">{c.label}</Link>}
+                    {i === crumbs.length - 1 && !crumb ? <span aria-current="page" className="truncate font-semibold">{c.label}</span> : <Link href={c.href} className="hover:underline">{c.label}</Link>}
                   </li>
                 ))}
-                {crumb && <li className="flex items-center gap-1.5"><Icon name="chevron" size={12} /><span aria-current="page" className="font-medium text-foreground">{crumb}</span></li>}
+                {crumb && <li className="flex items-center gap-1.5"><Icon name="chevron" size={12} /><span aria-current="page" className="num font-semibold">{crumb}</span></li>}
               </ol>
             </nav>
-            <div className="flex-1 sm:hidden" />
-            <button onClick={() => setPalette(true)} className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm text-muted-foreground hover:bg-muted" aria-label="Open command palette">
+            <button onClick={() => setPalette(true)} className="flex min-h-11 items-center max-sm:hidden gap-2 rounded-lg border border-border bg-card px-3 text-sm text-muted-foreground hover:bg-muted" aria-label="Open command palette">
               <Icon name="search" size={16} /><span className="hidden md:inline">Search or jump to…</span><kbd className="hidden rounded border border-border px-1.5 text-xs md:inline">⌘K</kbd>
             </button>
             <div className="relative">
@@ -134,7 +149,7 @@ function Inner({ children }: { children: ReactNode }) {
             <ThemeToggle />
             <UserMenu s={s} user={user} />
           </header>
-          <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-3 py-6 sm:px-6" tabIndex={-1}>{children}</main>
+          <main id="main" className="mx-auto w-full max-w-[1480px] flex-1 px-3 py-5 sm:px-5" tabIndex={-1}>{children}</main>
         </div>
       </div>
       <Palette open={palette} onClose={() => setPalette(false)} s={s} now={now} />

@@ -47,44 +47,46 @@ export function Landing() {
         </div>
       </header>
       <main id="main">
-        <section className="paper border-b border-border">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 lg:grid-cols-[1.05fr_1fr] lg:py-20">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-accent">Accounts payable for small firms · demo with sample data</p>
-              <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.1] sm:text-5xl">Read the invoice with AI. Check it with code. Approve it yourself.</h1>
-              <p className="mt-4 max-w-xl text-lg text-muted-foreground">InvoiceDesk extracts the fields, shows where each came from, runs transparent checks for wrong totals, duplicates, missing tax IDs and PO mismatches, and waits for the right person to approve.</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link href="/signin/" className="inline-flex min-h-12 items-center rounded-lg bg-primary px-6 font-medium text-primary-foreground hover:opacity-90">Open the live demo</Link>
-                <a href="#how" className="inline-flex min-h-12 items-center rounded-lg border border-border bg-card px-6 font-medium hover:bg-muted">See how it works</a>
+        <section className="border-b border-foreground/80">
+          <div className="mx-auto max-w-6xl px-4 pt-12 lg:pt-16">
+            <p className="label !text-accent">Accounts payable for small firms · demo with sample data</p>
+            <div className="mt-3 grid items-end gap-6 lg:grid-cols-[1.5fr_1fr]">
+              <h1 className="font-display text-[2.6rem] font-extrabold leading-[0.98] sm:text-6xl lg:text-7xl">Every figure<br />traced to its<br /><span className="text-primary">source line.</span></h1>
+              <div>
+                <p className="text-lg text-muted-foreground">InvoiceDesk reads the invoice with AI, checks it with plain code for wrong totals, duplicates, missing tax IDs and PO mismatches, then waits for the right person to approve.</p>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <Link href="/signin/" className="inline-flex min-h-12 items-center rounded-lg bg-primary px-6 font-semibold text-primary-foreground hover:opacity-90">Open the live demo</Link>
+                  <a href="#how" className="inline-flex min-h-12 items-center rounded-lg border border-foreground/60 px-6 font-semibold hover:bg-muted">See how it works</a>
+                </div>
+                <p className="mt-3 text-xs text-muted-foreground">No sign-up, no key, no card. Opens a sample workspace for the fictional firm Hartwell &amp; Pryce LLP.</p>
               </div>
-              <p className="mt-3 text-xs text-muted-foreground">No sign-up, no key, no card. Opens a sample workspace for the fictional firm Hartwell &amp; Pryce LLP.</p>
             </div>
             <Preview />
           </div>
         </section>
 
         <section id="how" className="mx-auto max-w-6xl px-4 py-16" aria-labelledby="how-h">
-          <h2 id="how-h" className="font-display text-3xl font-semibold">From invoice to approved bill</h2>
-          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <h2 id="how-h" className="font-display text-3xl font-bold">From invoice to approved bill</h2>
+          <ol className="banded mt-8 border-y-2 border-foreground/80">
             {STEPS.map(([t, d], i) => (
-              <li key={t} className="rounded-xl border border-border bg-card p-5"><span className="font-mono text-xs text-accent">0{i + 1}</span><h3 className="mt-2 font-display text-lg font-semibold">{t}</h3><p className="mt-1 text-sm text-muted-foreground">{d}</p></li>
+              <li key={t} className="grid gap-x-6 gap-y-1 border-b border-border px-3 py-5 last:border-0 sm:grid-cols-[4rem_16rem_1fr] sm:items-baseline"><span className="num text-sm text-accent">0{i + 1}</span><h3 className="font-display text-xl font-bold">{t}</h3><p className="text-muted-foreground">{d}</p></li>
             ))}
           </ol>
         </section>
 
-        <section className="border-y border-border bg-sidebar" aria-labelledby="feat-h">
+        <section className="bg-rail text-rail-fg" aria-labelledby="feat-h">
           <div className="mx-auto max-w-6xl px-4 py-16">
-            <h2 id="feat-h" className="font-display text-3xl font-semibold">What is inside</h2>
-            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <h2 id="feat-h" className="font-display text-3xl font-bold">What is inside</h2>
+            <ul className="mt-8 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map(([i, t, d]) => (
-                <li key={t} className="rounded-xl border border-border bg-card p-5"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/12 text-primary"><Icon name={i} /></span><h3 className="mt-3 font-display text-lg font-semibold">{t}</h3><p className="mt-1 text-sm text-muted-foreground">{d}</p></li>
+                <li key={t} className="border-t border-rail-dim/40 py-6"><span className="flex items-center gap-3"><Icon name={i} size={22} className="text-rail-dim" /><h3 className="font-display text-lg font-bold">{t}</h3></span><p className="mt-2 text-sm text-rail-dim">{d}</p></li>
               ))}
             </ul>
           </div>
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-16" aria-labelledby="cmp-h">
-          <h2 id="cmp-h" className="font-display text-3xl font-semibold">Where it differs from typical invoice tools</h2>
+          <h2 id="cmp-h" className="font-display text-3xl font-bold">Where it differs from typical invoice tools</h2>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Based on public pricing and product pages of Rossum, Nanonets, Docsumo, Veryfi, Dext and BILL read on 1 Dec 2026 (see research/COMPETITORS.md; unverified points are marked there). “Typical” means common, not universal. Those products have trained models, ERP sync and compliance that a demo cannot match.</p>
           <div className="relative mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Comparison table, scrollable">
             <table className="w-full min-w-[560px] border-collapse text-left text-sm">
@@ -97,7 +99,7 @@ export function Landing() {
 
         <section id="pricing" className="border-y border-border bg-sidebar" aria-labelledby="price-h">
           <div className="mx-auto max-w-6xl px-4 py-16">
-            <h2 id="price-h" className="font-display text-3xl font-semibold">Flat plans, no per-invoice fees</h2>
+            <h2 id="price-h" className="font-display text-3xl font-bold">Flat plans, no per-invoice fees</h2>
             <p className="mt-2 text-sm text-muted-foreground">Invented sample pricing for the demo. Nothing can be bought here.</p>
             <ul className="mt-8 grid gap-4 md:grid-cols-3">
               {PLANS.map((p) => (
@@ -112,7 +114,7 @@ export function Landing() {
         </section>
 
         <section className="mx-auto max-w-3xl px-4 py-16" aria-labelledby="faq-h">
-          <h2 id="faq-h" className="font-display text-3xl font-semibold">Questions</h2>
+          <h2 id="faq-h" className="font-display text-3xl font-bold">Questions</h2>
           <div className="mt-6 divide-y divide-border rounded-xl border border-border bg-card">
             {FAQS.map(([q, a]) => <details key={q} className="group p-4"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">{q}<Icon name="chevron" size={16} className="shrink-0 transition-transform group-open:rotate-90" /></summary><p className="pb-2 text-sm text-muted-foreground">{a}</p></details>)}
           </div>
@@ -126,19 +128,34 @@ export function Landing() {
   );
 }
 
-/** Static product preview drawn in HTML so it follows the theme. Decorative. */
+/** Static product picture: an invoice sheet with the checks written in its margin. Described in text for screen readers. */
 function Preview() {
+  const line = (k: string, v: React.ReactNode) => <div className="grid grid-cols-[6.5rem_1fr] gap-2 sm:grid-cols-[10rem_1fr]"><span className="text-muted-foreground">{k}</span><span>{v}</span></div>;
+  const hl = (v: string, low?: boolean, delay = 0) => <mark className="hl" data-low={low} style={{ animationDelay: `${300 + delay}ms` }}>{v}</mark>;
   return (
-    <div aria-hidden className="rounded-2xl border border-border bg-card p-3 shadow-lg">
-      <div className="flex items-center gap-1.5 border-b border-border px-1 pb-2"><span className="h-2.5 w-2.5 rounded-full bg-bad/60" /><span className="h-2.5 w-2.5 rounded-full bg-warn/60" /><span className="h-2.5 w-2.5 rounded-full bg-ok/60" /><span className="ml-2 font-mono text-[11px] text-muted-foreground">InvoiceDesk · INV-032</span></div>
-      <div className="grid grid-cols-[1.1fr_1fr] gap-3 pt-3 text-xs">
-        <pre className="whitespace-pre-wrap rounded-lg bg-muted p-2.5 font-mono text-[11px] leading-relaxed">Meridian Print Works Ltd{"\n"}Invoice No: <mark className="rounded text-foreground bg-primary/20 px-0.5">MP-5521</mark>{"\n"}Due Date: <mark className="rounded text-foreground bg-primary/20 px-0.5">2026-12-18</mark>{"\n"}Subtotal: 640.00{"\n"}VAT 20%: 128.00{"\n"}Total: <mark className="rounded text-foreground bg-primary/20 px-0.5">760.00</mark></pre>
-        <div className="space-y-2">
-          <div className="rounded-lg border border-border p-2.5"><p className="font-medium">Total <span className="float-right rounded-full bg-ok-bg px-2 py-0.5 text-[11px] text-ok">97%</span></p><p className="mt-1 font-medium">Tax ID <span className="float-right rounded-full bg-warn-bg px-2 py-0.5 text-[11px] text-warn">missing</span></p></div>
-          <div className="rounded-lg border border-border p-2.5"><p className="font-medium">1 flag</p><p className="mt-0.5 text-muted-foreground">No tax ID on the invoice: needed to reclaim tax.</p></div>
-          <div className="flex gap-2"><span className="rounded-lg bg-primary px-3 py-1.5 font-medium text-primary-foreground">Approve with note</span><span className="rounded-lg border border-border px-3 py-1.5">Reject</span></div>
+    <figure className="mt-10 grid items-end gap-x-6 lg:grid-cols-[1.5fr_1fr]">
+      <figcaption className="sr-only">Sample invoice from Meridian Print Works with the found fields highlighted. One check flags a missing tax ID and the bill is held for approval.</figcaption>
+      <div aria-hidden className="sheet border border-b-0 border-border">
+        <div className="perf" />
+        <div className="px-4 pb-6 font-mono text-[12.5px] leading-[34px] sm:px-8">
+          <div className="flex items-center justify-between gap-3 border-b border-foreground/70"><span className="font-sans text-lg font-bold">Meridian Print Works Ltd</span><span className="label hidden sm:block">Sample</span></div>
+          {line("Invoice No", hl("MP-5521", false, 0))}
+          {line("Due Date", hl("2026-12-18", false, 160))}
+          {line("Tax ID", hl("not found", true, 320))}
+          {line("Subtotal", "640.00")}
+          {line("VAT 20%", "128.00")}
+          {line("Total", hl("768.00", false, 480))}
+          <div className="mt-3 flex justify-end"><span className="stamp bg-card text-bad" style={{ animationDelay: "900ms" }}>Hold · 1 flag</span></div>
         </div>
       </div>
-    </div>
+      <ol aria-hidden className="space-y-0 self-stretch border-t-2 border-foreground/80 lg:mt-4">
+        {([["ok", "Totals add up", "640.00 + 128.00 = 768.00"], ["bad", "No tax ID on the invoice", "Needed to reclaim tax. A written reason is required."], ["ok", "Not a duplicate", "No booked bill shares this vendor and number."], ["ok", "Routed to a clerk", "Under the sample $2,000 approval limit."]] as const).map(([tone, t, d], i) => (
+          <li key={t} className="lift flex gap-3 border-b border-border py-4" style={{ animationDelay: `${500 + i * 130}ms` }}>
+            <span className={`flex size-7 shrink-0 items-center justify-center border-2 ${tone === "ok" ? "border-ok text-ok" : "border-bad bg-bad-bg text-bad"}`}><Icon name={tone === "ok" ? "check" : "close"} size={15} /></span>
+            <span><span className="block font-semibold">{t}</span><span className="block text-sm text-muted-foreground">{d}</span></span>
+          </li>
+        ))}
+      </ol>
+    </figure>
   );
 }

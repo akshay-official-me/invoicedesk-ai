@@ -5,7 +5,7 @@ export const MoonIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base} {...p}><p
 export const LockIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base} {...p}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>;
 export const GitHubIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base} {...p}><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.2a2.8 2.8 0 0 0-.8-2.2c2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.3 1.3a11.4 11.4 0 0 0-6 0C6.7 2.9 5.7 3.2 5.7 3.2a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.3 9.6c0 4.7 2.8 5.7 5.5 6A2.8 2.8 0 0 0 9 17.8V21" /></svg>;
 /** Brand mark: an invoice page with ruled lines. */
-export const Mark = (p: SVGProps<SVGSVGElement>) => <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden {...p}><rect width="32" height="32" rx="8" fill="var(--primary)" /><path d="M9 8h10l4 4v12H9z" fill="none" stroke="var(--primary-foreground)" strokeWidth="1.8" strokeLinejoin="round" /><path d="M12.5 15h7M12.5 18.5h7M12.5 22h4" stroke="var(--primary-foreground)" strokeWidth="1.6" strokeLinecap="round" /></svg>;
+export const Mark = (p: SVGProps<SVGSVGElement>) => <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden {...p}><rect width="32" height="32" rx="3" fill="var(--primary)" /><path d="M9 8h10l4 4v12H9z" fill="none" stroke="var(--primary-foreground)" strokeWidth="1.8" strokeLinejoin="round" /><path d="M12.5 15h7M12.5 18.5h7M12.5 22h4" stroke="var(--primary-foreground)" strokeWidth="1.6" strokeLinecap="round" /></svg>;
 export const CheckIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base} {...p}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 export const FlagIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base} {...p}><path d="M6 21V4M6 5h11l-2 4 2 4H6" /></svg>;
 export const DownloadIcon = (p: SVGProps<SVGSVGElement>) => <svg {...base} {...p}><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>;
@@ -27,6 +27,7 @@ export const HeroArt = (p: SVGProps<SVGSVGElement>) => (
 );
 
 const PATHS: Record<string, string> = {
+  close: "M6 6l12 12M18 6L6 18",
   home: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
   inbox: "M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13h5l1.5 3h5L16 13h5",
   book: "M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10",

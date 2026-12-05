@@ -55,9 +55,9 @@ export function SignIn() {
         </div>
         <div className="mx-auto mt-6 w-full max-w-md"><ThemeToggle /></div>
       </main>
-      <aside className="paper hidden border-l border-border bg-sidebar p-12 lg:flex lg:flex-col lg:justify-center" aria-hidden>
-        <p className="font-display text-3xl font-semibold leading-snug">“The model reads the invoice. Code checks it. A person approves it.”</p>
-        <p className="mt-3 text-sm text-muted-foreground">How InvoiceDesk works: extraction is the only AI step; totals, duplicates, tax IDs and PO matches are plain code; approval limits are enforced by role; the audit log keeps the evidence.</p>
+      <aside className="hidden bg-rail p-12 text-rail-fg lg:flex lg:flex-col lg:justify-center" aria-hidden>
+        <p className="font-display text-4xl font-extrabold leading-tight">The model reads.<br />Code checks.<br />A person approves.</p>
+        <ol className="mt-8 max-w-md">{[["Extraction", "the only AI step"], ["Checks", "totals, duplicates, tax IDs, PO match"], ["Approval", "limits enforced by role"], ["Audit log", "keeps the evidence"]].map(([k, v], i) => <li key={k} className="rise flex justify-between gap-4 border-t border-rail-dim/40 py-3 text-sm" style={{ animationDelay: `${i * 90}ms` }}><span className="font-semibold">{k}</span><span className="text-rail-dim">{v}</span></li>)}</ol>
       </aside>
     </div>
   );

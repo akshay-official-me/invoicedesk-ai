@@ -1,64 +1,52 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Ledger identity: cool ruled paper, deep teal-navy ink, brass accent. Dark is a separate deep-slate design, not an inversion. */
+/* Identity: a bookkeeper's ledger. Carbon-blue ink on ruled paper, banded rows, highlighter on the source, red-ink flags, rubber stamps. Dark is a separate night-desk palette. */
 :root {
-  --background: #f1f3f0;
-  --foreground: #14262e;
-  --muted: #e5e9e5;
-  --muted-foreground: #53636a;
-  --card: #fbfcfa;
-  --border: #cdd5d0;
-  --primary: #0f3d4c;
-  --primary-foreground: #f6faf8;
-  --accent: #8a5a0b;
-  --ring: #0f3d4c;
-  --sidebar: #e8ece7;
-  --ok: #17663f; --ok-bg: #d8ebdf;
-  --warn: #86550a; --warn-bg: #f3e5c1;
-  --bad: #a3321f; --bad-bg: #f4d9d3;
-  --info: #1f5a78; --info-bg: #d9e8f0;
+  --background: #e9ebf2; --foreground: #141833; --muted: #dde0ec; --muted-foreground: #474d70;
+  --card: #fdfdff; --border: #c3c8dc; --primary: #26309c; --primary-foreground: #ffffff;
+  --accent: #a32f12; --ring: #26309c; --sidebar: #e2e5ef; --band: #f0f2fa;
+  --rail: #141833; --rail-fg: #f1f2fb; --rail-dim: #b3b9e0; --mark: #ffe566; --mark-low: #ffc9b8;
+  --ok: #12603a; --ok-bg: #d6ecdf; --warn: #7a4a00; --warn-bg: #f8e6bd;
+  --bad: #9c2a12; --bad-bg: #fadbd2; --info: #26309c; --info-bg: #e0e3fa;
 }
 .dark {
-  --background: #0c171c;
-  --foreground: #e4ebe8;
-  --muted: #16252b;
-  --muted-foreground: #9db0b6;
-  --card: #111f25;
-  --border: #25373e;
-  --primary: #7cc3d6;
-  --primary-foreground: #08151a;
-  --accent: #e0b25a;
-  --ring: #7cc3d6;
-  --sidebar: #0f1c21;
-  --ok: #6fd09a; --ok-bg: #173226;
-  --warn: #e9c46a; --warn-bg: #3a2f14;
-  --bad: #ff9b88; --bad-bg: #3c1e19;
-  --info: #8fc1e3; --info-bg: #182a36;
+  --background: #0d0f1a; --foreground: #e7e9f7; --muted: #1b1f33; --muted-foreground: #a6accf;
+  --card: #141727; --border: #2c3152; --primary: #aab3ff; --primary-foreground: #0d0f1a;
+  --accent: #ff9a80; --ring: #aab3ff; --sidebar: #101322; --band: #181c2f;
+  --rail: #07080f; --rail-fg: #eef0fc; --rail-dim: #9aa0c8; --mark: #5a4b0c; --mark-low: #6a2c1d;
+  --ok: #72d3a0; --ok-bg: #133024; --warn: #eec76b; --warn-bg: #37290d;
+  --bad: #ff9e89; --bad-bg: #3b1b15; --info: #b4bcff; --info-bg: #1f2447;
 }
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-card: var(--card);
-  --color-border: var(--border);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-accent: var(--accent);
-  --color-ring: var(--ring);
-  --color-sidebar: var(--sidebar);
-  --color-ok: var(--ok); --color-ok-bg: var(--ok-bg);
-  --color-warn: var(--warn); --color-warn-bg: var(--warn-bg);
-  --color-bad: var(--bad); --color-bad-bg: var(--bad-bg);
-  --color-info: var(--info); --color-info-bg: var(--info-bg);
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-source-serif), Georgia, serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --color-background: var(--background); --color-foreground: var(--foreground); --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card); --color-border: var(--border); --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent); --color-ring: var(--ring); --color-sidebar: var(--sidebar); --color-band: var(--band);
+  --color-rail: var(--rail); --color-rail-fg: var(--rail-fg); --color-rail-dim: var(--rail-dim); --color-mark: var(--mark); --color-mark-low: var(--mark-low);
+  --color-ok: var(--ok); --color-ok-bg: var(--ok-bg); --color-warn: var(--warn); --color-warn-bg: var(--warn-bg);
+  --color-bad: var(--bad); --color-bad-bg: var(--bad-bg); --color-info: var(--info); --color-info-bg: var(--info-bg);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-spline-mono), ui-monospace, monospace;
+  --radius-md: 2px; --radius-lg: 3px; --radius-xl: 4px; --radius-2xl: 6px;
 }
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
-h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.005em; }
+h1, h2, .font-display { font-family: var(--font-display); font-stretch: 118%; letter-spacing: -0.015em; }
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); }
+.rule-double { border-bottom: 3px double var(--foreground); }
+.banded > :nth-child(even) { background: var(--band); }
+.sheet { background-color: var(--card); background-image: repeating-linear-gradient(to bottom, transparent 0 34px, var(--band) 34px 68px); box-shadow: 0 1px 0 var(--border), 0 18px 40px -28px rgb(10 14 50 / 0.55); }
+.perf { height: 16px; background-image: radial-gradient(circle at 9px 8px, var(--background) 4px, transparent 4.5px); background-size: 22px 16px; }
+mark.hl { color: var(--foreground); padding: 1px 3px; border-radius: 2px; background: linear-gradient(var(--mark), var(--mark)) no-repeat left center / 100% 100%; animation: sweep 520ms cubic-bezier(.2,.7,.2,1) both; box-decoration-break: clone; }
+mark.hl[data-low="true"] { background-image: linear-gradient(var(--mark-low), var(--mark-low)); }
+mark.hl[data-on="true"] { outline: 2px solid var(--primary); outline-offset: 1px; }
+@keyframes sweep { from { background-size: 0% 100%; } }
+.stamp { display: inline-block; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; border: 3px double currentColor; padding: 5px 12px; transform: rotate(-6deg); animation: thunk 260ms cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes thunk { from { opacity: 0; transform: rotate(-12deg) scale(1.5); } }
+.grow-up { animation: growup 420ms cubic-bezier(.2,.8,.2,1) both; transform-origin: bottom; }
+@keyframes growup { from { transform: scaleY(0.05); } }
+.hatch { background-image: repeating-linear-gradient(45deg, var(--bad) 0 3px, transparent 3px 7px); }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 button, a, input, textarea, select { transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease, transform 160ms ease; }
 button:not(:disabled):active { transform: translateY(1px); }
@@ -81,3 +69,5 @@ button:not(:disabled):active { transform: translateY(1px); }
   body { background: #fff; color: #000; }
   main { padding: 0 !important; margin: 0 !important; }
 }
+@keyframes lift { from { transform: translateX(14px); } }
+.lift { animation: lift 360ms cubic-bezier(.2,.8,.2,1) both; }

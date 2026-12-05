@@ -6,3 +6,4 @@ Decisions: checks are code, model only extracts; demo extractor is a labelled he
 Known: BYOK mock-tested only; no PDF/OCR; Firefox/WebKit/Lighthouse not run; roles enforced in UI only.
 Next: push, deploy to Pages project invoicedesk-ai (https://invoicedesk-ai.pages.dev), live click-through, QA PASS in QA.md (old PASS was for v1 9f6f0f6).
 2 Dec: added Auditor demo sign-in, README env note, fixed sign-in-after-sign-out bounce (fd4f8d4); 14 e2e pass; deployed, fix verified live. Independent QA re-check of this fix not done.
+5 Dec: ledger redesign (ink rail/tab bar, due-date desk, ledger table, typeset invoice with linked highlights + stamp, new landing). lint, tsc, 39 unit, 14 e2e (incl. axe) pass.

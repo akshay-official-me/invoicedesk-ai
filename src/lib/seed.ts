@@ -82,7 +82,7 @@ export function seedState(): State {
     for (const inv of ex.invoices) put(doc.name, doc.kind, doc.body, inv, age);
   }
   for (let k = 0; k < 4; k++) {
-    const t = TPL[(k * 2 + 1) % TPL.length], body = build(t, 40 + k, 1 + k, false);
+    const t = TPL[(k * 2 + 1) % TPL.length], body = build(t, 40 + k, [35, 27, 19, 4][k], false); // spread so the sample has overdue and due-soon bills
     const ex = extract({ id: `P-${k}`, name: "", kind: "text", body }).invoices[0];
     put(`${slug(t.name)}-${ex.number}.txt`, "text", body, ex, (9 + k * 7) * H);
   }

@@ -26,7 +26,7 @@ export function BillingPage() {
           <Button className="mt-3" variant="outline" disabled={p.id === CURRENT_PLAN} onClick={() => toast("Plan changes are disabled in this demo", { tone: "info" })}>{p.id === CURRENT_PLAN ? "Your plan" : `Switch to ${p.name}`}</Button></Card></li>
       ))}</ul>
       <h2 className="mt-8 font-display text-xl font-semibold">Past bills for this plan (sample)</h2>
-      <div className="relative mt-2 overflow-x-auto rounded-xl border border-border bg-card"><table className="w-full min-w-[360px] text-left text-sm"><caption className="sr-only">Sample plan bills</caption><tbody>{BILLS.map(([id, d, a]) => <tr key={id} className="border-b border-border/60 last:border-0"><th scope="row" className="px-4 py-2.5 font-medium">{id}</th><td>{d}</td><td className="tnum">${a}.00</td><td className="pr-4 text-right"><Badge tone="ok">Paid</Badge></td></tr>)}</tbody></table></div>
+      <div tabIndex={0} role="region" aria-label="Sample plan bills, scrollable" className="relative mt-2 overflow-x-auto rounded-xl border border-border bg-card"><table className="w-full min-w-[360px] text-left text-sm"><caption className="sr-only">Sample plan bills</caption><tbody>{BILLS.map(([id, d, a]) => <tr key={id} className="border-b border-border/60 last:border-0"><th scope="row" className="px-4 py-2.5 font-medium">{id}</th><td>{d}</td><td className="tnum">${a}.00</td><td className="pr-4 text-right"><Badge tone="ok">Paid</Badge></td></tr>)}</tbody></table></div>
       <h2 className="mt-8 font-display text-xl font-semibold">What could this save?</h2>
       <div className="mt-2"><HoursPanel invoicesDefault={Math.max(100, a.total)} /></div>
     </>
