@@ -26,7 +26,7 @@ const ROWS = [
 const FAQS = [
   ["Is this a real product?", "It is a portfolio demo built by Akshay Kumar. The firm, client, vendors and numbers are made up. Nothing is sent to a ledger, no emails go out and no money moves."],
   ["Does it call an AI model?", "By default no: demo mode uses a rule-based parser for labelled text and CSV and says so on screen. It is not OCR and does not read PDFs or scans. Add your own OpenAI, Anthropic or Gemini key to extract with a model; the key stays in memory only."],
-  ["How does it compare with Rossum, Nanonets or BILL?", "Those are real, trained, integrated products with accuracy at scale, ERP sync and compliance; this demo has none of that. What it shows is a clear split between extraction and checks, and a review flow you can try for free. Competitor notes, with unverified items marked, are in research/COMPETITORS.md in the repo."],
+  ["How does it compare with Rossum, Nanonets or BILL?", "Those are real, trained, integrated products with accuracy at scale, ERP sync and compliance; this demo has none of that. What it shows is a clear split between extraction and checks, and a review flow you can try for free."],
   ["Where is my data?", "In your browser's local storage. Nothing is uploaded. Use “Reset demo data” in Settings to start over."],
 ];
 
@@ -87,12 +87,12 @@ export function Landing() {
 
         <section className="mx-auto max-w-6xl px-4 py-16" aria-labelledby="cmp-h">
           <h2 id="cmp-h" className="font-display text-3xl font-bold">Where it differs from typical invoice tools</h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Based on public pricing and product pages of Rossum, Nanonets, Docsumo, Veryfi, Dext and BILL read on 1 Dec 2026 (see research/COMPETITORS.md; unverified points are marked there). “Typical” means common, not universal. Those products have trained models, ERP sync and compliance that a demo cannot match.</p>
-          <div className="relative mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Comparison table, scrollable">
-            <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Based on public pricing and product pages of Rossum, Nanonets, Docsumo, Veryfi, Dext and BILL read on 1 Dec 2026, not independently tested. “Typical” means common, not universal. Those products have trained models, ERP sync and compliance that a demo cannot match.</p>
+          <div className="relative mt-6">
+            <table className="w-full border-collapse text-left text-sm max-sm:block">
               <caption className="sr-only">InvoiceDesk compared with typical invoice tools</caption>
-              <thead><tr className="border-b border-border text-muted-foreground"><th scope="col" className="py-3 pr-4 font-medium">Question</th><th scope="col" className="py-3 pr-4 font-medium text-primary">InvoiceDesk</th><th scope="col" className="py-3 font-medium">Typical invoice tool</th></tr></thead>
-              <tbody>{ROWS.map((r) => <tr key={r[0]} className="border-b border-border/70"><th scope="row" className="py-3 pr-4 font-medium">{r[0]}</th><td className="py-3 pr-4">{r[1]}</td><td className="py-3 text-muted-foreground">{r[2]}</td></tr>)}</tbody>
+              <thead className="max-sm:sr-only"><tr className="border-b border-border text-muted-foreground"><th scope="col" className="py-3 pr-4 font-medium">Question</th><th scope="col" className="py-3 pr-4 font-medium text-primary">InvoiceDesk</th><th scope="col" className="py-3 font-medium">Typical invoice tool</th></tr></thead>
+              <tbody className="max-sm:block">{ROWS.map((r) => <tr key={r[0]} className="border-b border-border/70 max-sm:block max-sm:py-3"><th scope="row" className="py-3 pr-4 font-medium max-sm:block max-sm:py-0 max-sm:text-base">{r[0]}</th><td className="py-3 pr-4 max-sm:block max-sm:py-1"><span aria-hidden className="label block !text-primary sm:hidden">InvoiceDesk</span>{r[1]}</td><td className="py-3 text-muted-foreground max-sm:block max-sm:py-1"><span aria-hidden className="label block sm:hidden">Typical tool</span>{r[2]}</td></tr>)}</tbody>
             </table>
           </div>
         </section>

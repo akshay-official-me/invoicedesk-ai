@@ -135,7 +135,7 @@ export function InvoiceDetail({ rec, onNext }: { rec: InvRec; onNext: () => void
             <p className="text-sm text-muted-foreground">{rec.id} · {rec.inv.number || "no number"} · received {timeAgo(rec.receivedAt, now)} via {rec.channel} · {rec.docName}</p>
           </div>
           <div className="sm:text-right"><p className="num text-3xl font-semibold">{rec.status === "unreadable" ? "–" : money(rec.inv.total, rec.inv.currency)}</p>
-            <p className="text-xs text-muted-foreground">{rec.inv.currency && rec.inv.currency !== "USD" ? `≈ ${usd(usdVal)} at sample FX · ` : ""}{pending && rec.inv.due ? due.label : rec.inv.due ? `due ${rec.inv.due}` : ""}</p></div>
+            <p className="text-xs text-muted-foreground">{rec.inv.currency && rec.inv.currency !== "USD" ? `≈ ${usd(usdVal)} at sample FX · ` : ""}{pending && rec.inv.due ? `${due.label} (from sample date ${new Date(now).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })})` : rec.inv.due ? `due ${rec.inv.due}` : ""}</p></div>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           {rec.status === "approved" ? <Badge tone="ok">Approved</Badge> : rec.status === "rejected" ? <Badge tone="bad">Rejected</Badge> : rec.status === "unreadable" ? <Badge tone="bad">Unreadable</Badge> : errs.length ? <Badge tone="warn">{errs.length} flag{errs.length > 1 ? "s" : ""}</Badge> : <Badge tone="info">Ready to approve</Badge>}
@@ -182,14 +182,14 @@ export function InvoiceDetail({ rec, onNext }: { rec: InvRec; onNext: () => void
       <Card className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Line items</h3>{canEdit && rec.inv.items.length > 0 && <Button size="sm" variant="outline" onClick={recalc}>Recalculate totals from lines</Button>}</div>
         {rec.inv.items.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">No line items were found{rec.status === "unreadable" ? " (the document could not be read)" : ""}.</p> : (
-          <div className="relative mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label="Line items, scrollable"><table className="w-full min-w-[460px] text-left text-sm"><caption className="sr-only">Line items</caption>
-            <thead><tr className="border-b border-border text-xs text-muted-foreground"><th scope="col" className="py-1.5">Description</th><th scope="col">Qty</th><th scope="col">Unit</th><th scope="col" className="text-right">Amount</th></tr></thead>
-            <tbody>{rec.inv.items.map((it, i) => (
-              <tr key={`${i}-${it.desc}-${it.qty}-${it.unit}`} className="border-b border-border/60">
-                <td className="pr-2"><input aria-label={`Line ${i + 1} description`} defaultValue={it.desc} disabled={!canEdit} maxLength={120} onBlur={(e) => e.target.value !== it.desc && setItem(i, { desc: e.target.value })} className={cn(inputCls, "min-h-9 border-0 bg-transparent px-1")} /></td>
-                <td className="w-20"><input aria-label={`Line ${i + 1} quantity`} defaultValue={it.qty} disabled={!canEdit} inputMode="decimal" onBlur={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n !== it.qty) setItem(i, { qty: n }); }} className={cn(inputCls, "tnum min-h-9 border-0 bg-transparent px-1")} /></td>
-                <td className="w-28"><input aria-label={`Line ${i + 1} unit price`} defaultValue={it.unit} disabled={!canEdit} inputMode="decimal" onBlur={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n !== it.unit) setItem(i, { unit: n }); }} className={cn(inputCls, "tnum min-h-9 border-0 bg-transparent px-1")} /></td>
-                <td className="tnum text-right">{money(it.amount, rec.inv.currency)}</td></tr>))}</tbody></table></div>)}
+          <div className="relative mt-2 sm:overflow-x-auto" tabIndex={0} role="region" aria-label="Line items"><table className="w-full text-left text-sm max-sm:block sm:min-w-[460px]"><caption className="sr-only">Line items</caption>
+            <thead className="max-sm:sr-only"><tr className="border-b border-border text-xs text-muted-foreground"><th scope="col" className="py-1.5">Description</th><th scope="col">Qty</th><th scope="col">Unit</th><th scope="col" className="text-right">Amount</th></tr></thead>
+            <tbody className="max-sm:block">{rec.inv.items.map((it, i) => (
+              <tr key={`${i}-${it.desc}-${it.qty}-${it.unit}`} className="border-b border-border/60 max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-2 max-sm:py-2">
+                <td className="pr-2 max-sm:col-span-3"><input aria-label={`Line ${i + 1} description`} defaultValue={it.desc} disabled={!canEdit} maxLength={120} onBlur={(e) => e.target.value !== it.desc && setItem(i, { desc: e.target.value })} className={cn(inputCls, "min-h-9 border-0 bg-transparent px-1")} /></td>
+                <td className="w-20 max-sm:w-auto"><span aria-hidden className="label block sm:hidden">Qty</span><input aria-label={`Line ${i + 1} quantity`} defaultValue={it.qty} disabled={!canEdit} inputMode="decimal" onBlur={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n !== it.qty) setItem(i, { qty: n }); }} className={cn(inputCls, "tnum min-h-9 border-0 bg-transparent px-1")} /></td>
+                <td className="w-28 max-sm:w-auto"><span aria-hidden className="label block sm:hidden">Unit</span><input aria-label={`Line ${i + 1} unit price`} defaultValue={it.unit} disabled={!canEdit} inputMode="decimal" onBlur={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n !== it.unit) setItem(i, { unit: n }); }} className={cn(inputCls, "tnum min-h-9 border-0 bg-transparent px-1")} /></td>
+                <td className="tnum text-right"><span aria-hidden className="label block sm:hidden">Amount</span><span className="max-sm:inline-block max-sm:py-2">{money(it.amount, rec.inv.currency)}</span></td></tr>))}</tbody></table></div>)}
       </Card>
 
         </div>

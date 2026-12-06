@@ -24,6 +24,8 @@ const BUCKETS: { label: string; test: (d: number | null) => boolean }[] = [
   { label: "Later / none", test: (d) => d === null || d > 30 },
 ];
 
+const sampleDay = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
 export function OverviewPage() {
   const { s, update, now } = useWorkspace();
   const open = useMemo(() => filterInvoices(s, defaultFilters()), [s]);
@@ -38,7 +40,7 @@ export function OverviewPage() {
   const feed = [...s.audit].reverse().slice(0, 6);
   return (
     <>
-      <PageHeader title="Payables desk" sub={`${open.length} bills waiting, ${usd(total)} at sample FX. ${flagged.length} carry flags and need a written reason.`}
+      <PageHeader title="Payables desk" sub={`Sample date ${sampleDay(now)}. ${open.length} bills waiting, ${usd(total)} at sample FX. ${flagged.length} carry flags and need a written reason.`}
         actions={<Link href={first[0] ? `/app/invoices/?i=${first[0].id}` : "/app/invoices/"} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90"><Icon name="inbox" size={16} />Start reviewing</Link>} />
       {!s.onboarding.dismissed && todo && (
         <div role="region" aria-label="Getting started" className="mb-4 flex flex-wrap items-center gap-x-3 border border-border bg-card px-3 text-sm">
@@ -75,9 +77,9 @@ export function OverviewPage() {
             <ul className="banded">{first.map((r) => { const d = dueIn(r, now); const e = errorsOf(checksFor(s, r)); return (
               <li key={r.id}><Link href={`/app/invoices/?i=${r.id}`} className="grid min-h-16 grid-cols-[1fr_auto] items-center gap-x-3 px-4 py-2 hover:bg-info-bg sm:grid-cols-[4.5rem_1fr_auto_8rem]">
                 <span className="num hidden text-xs text-muted-foreground sm:block">{r.id}</span>
-                <span className="min-w-0"><span className="block truncate text-sm font-semibold">{r.inv.vendor || r.docName}</span><span className={cn("block truncate text-xs", e.length || r.status === "unreadable" ? "text-bad" : "text-muted-foreground")}>{r.status === "unreadable" ? "Could not be read" : e[0]?.message ?? "All checks passed"}</span></span>
+                <span className="min-w-0"><span className="block truncate text-sm font-semibold">{r.inv.vendor || r.docName}</span><span className={cn("block text-xs sm:truncate", e.length || r.status === "unreadable" ? "text-bad" : "text-muted-foreground")}>{r.status === "unreadable" ? "Could not be read" : e[0]?.message ?? "All checks passed"}</span></span>
                 <span className={cn("hidden text-xs sm:block", d.tone === "bad" ? "text-bad" : "text-muted-foreground")}>{d.label}</span>
-                <span className="num text-right text-sm font-semibold">{r.status === "unreadable" ? "–" : money(r.inv.total, r.inv.currency)}</span>
+                <span className="text-right"><span className="num block text-sm font-semibold">{r.status === "unreadable" ? "–" : money(r.inv.total, r.inv.currency)}</span><span className={cn("block text-xs sm:hidden", d.tone === "bad" ? "text-bad" : "text-muted-foreground")}>{d.label}</span></span>
               </Link></li>); })}</ul>)}
         </section>
         <div className="min-w-0 space-y-5">

@@ -3,7 +3,7 @@ import { DOCS, type Doc } from "./data";
 import { blank, extract, r2, type Invoice } from "./extract";
 import { validate } from "./validate";
 import { confidenceFor, suggestGl } from "./confidence";
-import { SAMPLE_START, addAudit, emptyState, nowMs, type ApiKey, type Channel, type Member, type InvRec, type State, type Vendor } from "./db";
+import { SAMPLE_START, emptyState, nowMs, type ApiKey, type Channel, type Member, type InvRec, type State, type Vendor } from "./db";
 
 const H = 3_600_000;
 const iso = (msBefore: number) => new Date(SAMPLE_START - msBefore).toISOString();
@@ -111,7 +111,8 @@ export function seedState(): State {
     { id: 1, at: iso(12 * 24 * H), by: "Nadia Okafor", format: "quickbooks", count: e1.length, file: "quickbooks-bills-2026-11-19.csv" },
   ] };
   s = { ...s, audit: [...s.audit].sort((a, b) => a.at.localeCompare(b.at)).map((a, i) => ({ ...a, id: i + 1 })) };
-  s = addAudit(s, "—", "workspace created", "Sample workspace seeded (made-up data)", "System");
+  // The workspace predates its history, so it sits at the bottom of the day book, not on top.
+  s = { ...s, audit: [{ id: 0, at: iso(60 * 24 * H), ref: "—", event: "workspace created", detail: "Sample workspace seeded (made-up data)", actor: "System" }, ...s.audit].map((a, i) => ({ ...a, id: i + 1 })) };
   s = { ...s, notices: [
     { id: 3, at: iso(0.5 * H), title: "Flagged: Meridian Print Works", body: "No tax ID on MP-1180. It needs a vendor reply before approval.", href: "/app/invoices/?i=INV-032", read: false },
     { id: 2, at: iso(2 * H), title: "Possible duplicate: Cobalt Cloud Hosting", body: "CC-90417 is already booked in the ledger.", href: "/app/invoices/?i=INV-031", read: false },
