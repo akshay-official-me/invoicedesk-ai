@@ -36,7 +36,9 @@ h1, h2, .font-display { font-family: var(--font-display); font-stretch: 118%; le
 .label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); }
 .rule-double { border-bottom: 3px double var(--foreground); }
 .banded > :nth-child(even) { background: var(--band); }
-.sheet { background-color: var(--card); background-image: repeating-linear-gradient(to bottom, transparent 0 34px, var(--band) 34px 68px); box-shadow: 0 1px 0 var(--border), 0 18px 40px -28px rgb(10 14 50 / 0.55); }
+/* Greenbar paper: each printed row carries its own band, so stripes always line up with the text. */
+.greenbar > :nth-child(even) { background: var(--band); }
+.sheet { background-color: var(--card); box-shadow: 0 1px 0 var(--border), 0 18px 40px -28px rgb(10 14 50 / 0.55); }
 .perf { height: 16px; background-image: radial-gradient(circle at 9px 8px, var(--background) 4px, transparent 4.5px); background-size: 22px 16px; }
 mark.hl { color: var(--foreground); padding: 1px 3px; border-radius: 2px; background: linear-gradient(var(--mark), var(--mark)) no-repeat left center / 100% 100%; animation: sweep 520ms cubic-bezier(.2,.7,.2,1) both; box-decoration-break: clone; }
 mark.hl[data-low="true"] { background-image: linear-gradient(var(--mark-low), var(--mark-low)); }

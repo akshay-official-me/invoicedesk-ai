@@ -1,5 +1,4 @@
 "use client";
-import { useId } from "react";
 
 /** Small dependency-free SVG charts. Colours come from CSS tokens so light and dark are both designed. */
 export function Fig({ title, note, children, table }: { title: string; note?: string; children: React.ReactNode; table?: { head: string[]; rows: (string | number)[][] } }) {
@@ -22,58 +21,48 @@ export function Fig({ title, note, children, table }: { title: string; note?: st
   );
 }
 
-export type Pt = { x: string; a: number; b?: number };
-/** Two-series line chart (created = ink, resolved = accent), direct labels at the line ends instead of a legend. */
-export function LineChart({ data, aLabel, bLabel, label }: { data: Pt[]; aLabel: string; bLabel?: string; label: string }) {
-  const W = 640, H = 220, P = { l: 32, r: 8, t: 12, b: 26 };
-  const max = Math.max(4, ...data.map((d) => Math.max(d.a, d.b ?? 0)));
-  const nice = Math.ceil(max / 4) * 4;
-  const x = (i: number) => P.l + (i * (W - P.l - P.r)) / Math.max(1, data.length - 1);
-  const y = (v: number) => H - P.b - (v / nice) * (H - P.t - P.b);
-  const path = (k: "a" | "b") => data.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y((d[k] ?? 0)).toFixed(1)}`).join("");
-  const last = data[data.length - 1];
+/** Cash-book columns: received stacks up from the rule, decided hangs below it. HTML, so labels never scale or clip. */
+export function DayBook({ days, label }: { days: { key: string; label: string; up: number; down: number }[]; label: string }) {
+  const max = Math.max(1, ...days.map((d) => Math.max(d.up, d.down)));
+  const every = Math.ceil(days.length / 5);
+  const num = (n: number) => n > 0 && <span className={`num text-[10px] leading-4 ${days.length > 14 ? "max-sm:hidden" : ""}`}>{n}</span>;
   return (
-    <>
-    <p className="mb-2 flex flex-wrap gap-x-4 text-xs text-muted-foreground" aria-hidden><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-primary" />{aLabel} (latest {last?.a ?? 0})</span>{bLabel && <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-accent" />{bLabel} (latest {last?.b ?? 0})</span>}</p>
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full">
-      {[0, 1, 2, 3, 4].map((i) => { const v = (nice / 4) * i; return <g key={i}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} stroke="var(--border)" strokeWidth="1" /><text x={P.l - 6} y={y(v) + 3} textAnchor="end" fontSize="13" fill="var(--muted-foreground)">{v}</text></g>; })}
-      {data.map((d, i) => (data.length - 1 - i) % Math.ceil(data.length / 6) === 0 && <text key={d.x} x={x(i)} y={H - 8} textAnchor="middle" fontSize="13" fill="var(--muted-foreground)">{d.x.slice(5)}</text>)}
-      {bLabel && <path d={path("b")} fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />}
-      <path d={path("a")} fill="none" stroke="var(--primary)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
-      {last && <circle cx={x(data.length - 1)} cy={y(last.a)} r="3.5" fill="var(--primary)" />}
-      {last && bLabel && <circle cx={x(data.length - 1)} cy={y(last.b ?? 0)} r="3.5" fill="var(--accent)" />}
-    </svg>
-    </>
+    <div role="img" aria-label={label}>
+      <p className="mb-2 flex flex-wrap gap-x-4 text-xs text-muted-foreground" aria-hidden><span className="flex items-center gap-1.5"><span className="size-3 bg-primary" />Received, above the line</span><span className="flex items-center gap-1.5"><span className="size-3 bg-accent" />Decided, below</span></p>
+      <div aria-hidden className="grid gap-px" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
+        {days.map((d) => (
+          <span key={d.key} className="min-w-0" title={`${d.label}: ${d.up} received, ${d.down} decided`}>
+            <span className="flex h-20 flex-col items-center justify-end">{num(d.up)}<span className="grow-up block w-full max-w-7 bg-primary" style={{ height: `${(d.up / max) * 62}px` }} /></span>
+            <span className="block border-t-2 border-foreground/80" />
+            <span className="flex h-20 flex-col items-center"><span className="block w-full max-w-7 bg-accent" style={{ height: `${(d.down / max) * 62}px` }} />{num(d.down)}</span>
+          </span>
+        ))}
+      </div>
+      <div aria-hidden className="relative mt-1 h-4">
+        {days.map((d, i) => (days.length - 1 - i) % every === 0 && (
+          <span key={d.key} className="num absolute whitespace-nowrap text-[10px] text-muted-foreground" style={i === days.length - 1 ? { right: 0 } : i === 0 ? { left: 0 } : { left: `${((i + 0.5) / days.length) * 100}%`, transform: "translateX(-50%)" }}>{d.label}</span>
+        ))}
+      </div>
+    </div>
   );
 }
 
-/** Horizontal bars, sorted by the caller. One accent for the emphasised row, ink for the rest. */
-export function HBars({ rows, label, emphasise = 0, format = String }: { rows: { label: string; n: number }[]; label: string; emphasise?: number; format?: (n: number) => string }) {
-  const id = useId();
+/** Ledger lines: name and figure on one ruled row, a measure bar under them. Names wrap instead of being cut. */
+export function Ledger({ rows, label, format = String }: { rows: { label: string; n: number }[]; label: string; format?: (n: number) => string }) {
   const max = Math.max(1, ...rows.map((r) => r.n));
+  if (!rows.length) return <p className="border-y border-border py-6 text-center text-sm text-muted-foreground">Nothing in this period.</p>;
   return (
-    <ul aria-label={label} className="space-y-2.5">
-      {rows.map((r, i) => (
-        <li key={r.label + id} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3 text-sm sm:grid-cols-[11rem_1fr_auto]">
-          <span className="truncate" title={r.label}>{r.label}</span>
-          <span className="h-3 rounded-full bg-muted" aria-hidden><span className="block h-3 rounded-full" style={{ width: `${(r.n / max) * 100}%`, background: i === emphasise ? "var(--accent)" : "var(--primary)", opacity: i === emphasise ? 1 : 0.75, transition: "width 220ms ease" }} /></span>
-          <span className="tnum min-w-12 text-right font-medium">{format(r.n)}</span>
+    <ul aria-label={label} className="border-t border-foreground/70">
+      {rows.map((r) => (
+        <li key={r.label} className="border-b border-border py-2 text-sm">
+          <span className="flex items-baseline justify-between gap-3"><span className="min-w-0 break-words">{r.label}</span><span className="num shrink-0 font-semibold">{format(r.n)}</span></span>
+          <span aria-hidden className="mt-1.5 block h-1.5"><span className="block h-1.5 bg-primary" style={{ width: `${(r.n / max) * 100}%`, transition: "width 220ms ease" }} /></span>
         </li>
       ))}
     </ul>
   );
 }
 
-/** Stat tile: number first, plain-language label, optional delta line. */
-export function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "ok" | "bad" }) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="tnum mt-1 font-display text-3xl font-semibold">{value}</p>
-      {sub && <p className={`mt-0.5 text-xs ${tone === "ok" ? "text-ok" : tone === "bad" ? "text-bad" : "text-muted-foreground"}`}>{sub}</p>}
-    </div>
-  );
-}
 export function Meter({ value, max, label }: { value: number; max: number; label: string }) {
   const p = Math.min(100, (value / max) * 100);
   return <div role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} className="h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full" style={{ width: `${p}%`, background: p > 90 ? "var(--bad)" : "var(--primary)" }} /></div>;

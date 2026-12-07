@@ -32,7 +32,7 @@ export function OverviewPage() {
   const val = (r: InvRec) => (r.status === "unreadable" ? 0 : usdOf(r));
   const cols = BUCKETS.map((b) => { const rows = open.filter((r) => b.test(dueIn(r, now).days)).sort((x, y) => val(y) - val(x)); return { ...b, rows, sum: rows.reduce((a, r) => a + val(r), 0) }; });
   const max = Math.max(1, ...cols.map((c) => c.sum));
-  const total = cols.reduce((a, c) => a + c.sum, 0);
+  const total = cols.reduce((a, c) => a + Math.round(c.sum), 0);
   const flagged = open.filter((r) => isFlagged(s, r));
   const first = [...open].sort((x, y) => Number(isFlagged(s, y)) - Number(isFlagged(s, x)) || (x.inv.due || "9").localeCompare(y.inv.due || "9")).slice(0, 7);
   const ready = list(s).filter((r) => r.status === "approved" && !r.exportedAt);
@@ -52,15 +52,15 @@ export function OverviewPage() {
 
       <section aria-labelledby="due-h" className="border border-foreground/80 bg-card">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-4 py-3"><h2 id="due-h" className="font-display text-lg font-bold">When the money falls due</h2>
-          <p className="flex items-center gap-3 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><span aria-hidden className="size-3 bg-primary" />Clean</span><span className="flex items-center gap-1.5"><span aria-hidden className="hatch size-3 border border-bad" />Flagged</span><span>Each block is one bill</span></p></div>
+          <p className="flex items-center gap-3 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><span aria-hidden className="size-3 bg-primary" />Clean</span><span className="flex items-center gap-1.5"><span aria-hidden className="hatch size-3 border border-bad" />Flagged</span><span>Each block is one bill; dashed means no amount was read</span></p></div>
         <ol className="grid grid-cols-5 divide-x divide-border">
           {cols.map((c, i) => (
             <li key={c.label} className="flex min-w-0 flex-col">
               <div className="flex h-44 flex-col-reverse gap-[3px] px-1.5 pt-3 sm:h-52 sm:px-4">
-                {c.rows.filter((r) => val(r) > 0).map((r) => { const bad = isFlagged(s, r); return (
-                  <Link key={r.id} href={`/app/invoices/?i=${r.id}`} title={`${r.inv.vendor} · ${money(r.inv.total, r.inv.currency)}`} aria-label={`${r.id} ${r.inv.vendor} ${money(r.inv.total, r.inv.currency)}${bad ? ", flagged" : ""}`}
-                    style={{ flexGrow: 0, height: `${(val(r) / max) * 100}%`, minHeight: 8, animationDelay: `${i * 70}ms` }}
-                    className={cn("grow-up block w-full border hover:brightness-125", bad ? "hatch border-bad bg-bad-bg" : "border-primary bg-primary")} />
+                {c.rows.map((r) => { const bad = isFlagged(s, r), blank = val(r) === 0; return (
+                  <Link key={r.id} href={`/app/invoices/?i=${r.id}`} title={blank ? `${r.docName} · amount not read` : `${r.inv.vendor} · ${money(r.inv.total, r.inv.currency)}`} aria-label={blank ? `${r.id} ${r.docName}, amount not read` : `${r.id} ${r.inv.vendor} ${money(r.inv.total, r.inv.currency)}${bad ? ", flagged" : ""}`}
+                    style={{ flexGrow: 0, height: blank ? 14 : `${(val(r) / max) * 100}%`, minHeight: 8, animationDelay: `${i * 70}ms` }}
+                    className={cn("grow-up block w-full border hover:brightness-125", blank ? "border-dashed border-bad" : bad ? "hatch border-bad bg-bad-bg" : "border-primary bg-primary")} />
                 ); })}
               </div>
               <div className="border-t-2 border-foreground/80 px-1.5 py-2 sm:px-4"><p className={cn("label !text-[10px] sm:!text-[11px]", i === 0 && c.rows.length > 0 && "!text-bad")}>{c.label}</p>
@@ -77,7 +77,7 @@ export function OverviewPage() {
             <ul className="banded">{first.map((r) => { const d = dueIn(r, now); const e = errorsOf(checksFor(s, r)); return (
               <li key={r.id}><Link href={`/app/invoices/?i=${r.id}`} className="grid min-h-16 grid-cols-[1fr_auto] items-center gap-x-3 px-4 py-2 hover:bg-info-bg sm:grid-cols-[4.5rem_1fr_auto_8rem]">
                 <span className="num hidden text-xs text-muted-foreground sm:block">{r.id}</span>
-                <span className="min-w-0"><span className="block truncate text-sm font-semibold">{r.inv.vendor || r.docName}</span><span className={cn("block text-xs sm:truncate", e.length || r.status === "unreadable" ? "text-bad" : "text-muted-foreground")}>{r.status === "unreadable" ? "Could not be read" : e[0]?.message ?? "All checks passed"}</span></span>
+                <span className="min-w-0"><span className="block truncate text-sm font-semibold">{r.inv.vendor || r.docName}</span><span className={cn("block text-xs", e.length || r.status === "unreadable" ? "text-bad" : "text-muted-foreground")}>{r.status === "unreadable" ? "Could not be read" : e[0]?.message ?? "All checks passed"}</span></span>
                 <span className={cn("hidden text-xs sm:block", d.tone === "bad" ? "text-bad" : "text-muted-foreground")}>{d.label}</span>
                 <span className="text-right"><span className="num block text-sm font-semibold">{r.status === "unreadable" ? "–" : money(r.inv.total, r.inv.currency)}</span><span className={cn("block text-xs sm:hidden", d.tone === "bad" ? "text-bad" : "text-muted-foreground")}>{d.label}</span></span>
               </Link></li>); })}</ul>)}

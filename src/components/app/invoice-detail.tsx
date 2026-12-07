@@ -14,10 +14,15 @@ import { Badge, Button, Card, ErrorBox, inputCls } from "@/components/kit/ui";
 import { Icon } from "@/components/kit/icons";
 import { useToast } from "@/components/kit/toast";
 import { SourceSheet } from "./source-sheet";
+import { amt, fmtDay, parseDay } from "@/lib/format";
 import { useWorkspace } from "./workspace";
 
 const NUMERIC: FieldKey[] = ["subtotal", "tax", "total"];
 const FIELDS: FieldKey[] = ["vendor", "taxId", "number", "date", "due", "po", "currency", "subtotal", "tax", "total"];
+const DATES: FieldKey[] = ["date", "due"];
+const MONEY: FieldKey[] = ["subtotal", "tax", "total"];
+/** How a field reads on screen; setField parses it back. */
+const shown = (inv: Invoice, k: FieldKey) => { const v = fieldValue(inv, k); return !v ? v : DATES.includes(k) ? fmtDay(v) : MONEY.includes(k) && Number.isFinite(Number(v)) ? amt(Number(v)) : v; };
 const STEPS = ["Reading the document", "Finding fields and line items", "Scoring each field", "Running the deterministic checks"];
 type Phase = "idle" | "running" | "done" | "error";
 
@@ -88,8 +93,8 @@ export function InvoiceDetail({ rec, onNext }: { rec: InvRec; onNext: () => void
   const setField = (k: FieldKey, raw: string) => {
     if (!canEdit) return;
     const cur = fieldValue(rec.inv, k);
-    if (raw.trim() === cur) return;
-    let v: string | number | null = raw.trim();
+    if (raw.trim() === cur || raw.trim() === shown(rec.inv, k)) return;
+    let v: string | number | null = DATES.includes(k) ? parseDay(raw) : raw.trim();
     if (NUMERIC.includes(k)) { v = raw.trim() === "" ? null : Number(raw.replace(/[,$£€\s]/g, "")); if (v !== null && !Number.isFinite(v)) { toast(`${FIELD_LABEL[k]} must be a number`, { tone: "bad" }); return; } }
     if (k === "currency") v = String(v).toUpperCase().slice(0, 3);
     update((x) => { const r = x.invoices[rec.id]; const inv = { ...r.inv, [k]: v } as Invoice; const gl = k === "vendor" ? suggestGl(inv, x.vendors).code : r.gl;
@@ -135,7 +140,7 @@ export function InvoiceDetail({ rec, onNext }: { rec: InvRec; onNext: () => void
             <p className="text-sm text-muted-foreground">{rec.id} · {rec.inv.number || "no number"} · received {timeAgo(rec.receivedAt, now)} via {rec.channel} · {rec.docName}</p>
           </div>
           <div className="sm:text-right"><p className="num text-3xl font-semibold">{rec.status === "unreadable" ? "–" : money(rec.inv.total, rec.inv.currency)}</p>
-            <p className="text-xs text-muted-foreground">{rec.inv.currency && rec.inv.currency !== "USD" ? `≈ ${usd(usdVal)} at sample FX · ` : ""}{pending && rec.inv.due ? `${due.label} (from sample date ${new Date(now).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })})` : rec.inv.due ? `due ${rec.inv.due}` : ""}</p></div>
+            <p className="text-xs text-muted-foreground">{rec.inv.currency && rec.inv.currency !== "USD" ? `≈ ${usd(usdVal)} at sample FX · ` : ""}{pending && rec.inv.due ? `${due.label} (from sample date ${new Date(now).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })})` : rec.inv.due ? `due ${fmtDay(rec.inv.due)}` : ""}</p></div>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           {rec.status === "approved" ? <Badge tone="ok">Approved</Badge> : rec.status === "rejected" ? <Badge tone="bad">Rejected</Badge> : rec.status === "unreadable" ? <Badge tone="bad">Unreadable</Badge> : errs.length ? <Badge tone="warn">{errs.length} flag{errs.length > 1 ? "s" : ""}</Badge> : <Badge tone="info">Ready to approve</Badge>}
@@ -188,7 +193,7 @@ export function InvoiceDetail({ rec, onNext }: { rec: InvRec; onNext: () => void
               <tr key={`${i}-${it.desc}-${it.qty}-${it.unit}`} className="border-b border-border/60 max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-2 max-sm:py-2">
                 <td className="pr-2 max-sm:col-span-3"><input aria-label={`Line ${i + 1} description`} defaultValue={it.desc} disabled={!canEdit} maxLength={120} onBlur={(e) => e.target.value !== it.desc && setItem(i, { desc: e.target.value })} className={cn(inputCls, "min-h-9 border-0 bg-transparent px-1")} /></td>
                 <td className="w-20 max-sm:w-auto"><span aria-hidden className="label block sm:hidden">Qty</span><input aria-label={`Line ${i + 1} quantity`} defaultValue={it.qty} disabled={!canEdit} inputMode="decimal" onBlur={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n !== it.qty) setItem(i, { qty: n }); }} className={cn(inputCls, "tnum min-h-9 border-0 bg-transparent px-1")} /></td>
-                <td className="w-28 max-sm:w-auto"><span aria-hidden className="label block sm:hidden">Unit</span><input aria-label={`Line ${i + 1} unit price`} defaultValue={it.unit} disabled={!canEdit} inputMode="decimal" onBlur={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n !== it.unit) setItem(i, { unit: n }); }} className={cn(inputCls, "tnum min-h-9 border-0 bg-transparent px-1")} /></td>
+                <td className="w-28 max-sm:w-auto"><span aria-hidden className="label block sm:hidden">Unit</span><input aria-label={`Line ${i + 1} unit price`} defaultValue={amt(it.unit)} disabled={!canEdit} inputMode="decimal" onBlur={(e) => { const n = Number(e.target.value.replace(/,/g, "")); if (Number.isFinite(n) && n !== it.unit) setItem(i, { unit: n }); }} className={cn(inputCls, "tnum min-h-9 border-0 bg-transparent px-1")} /></td>
                 <td className="tnum text-right"><span aria-hidden className="label block sm:hidden">Amount</span><span className="max-sm:inline-block max-sm:py-2">{money(it.amount, rec.inv.currency)}</span></td></tr>))}</tbody></table></div>)}
       </Card>
 
@@ -221,7 +226,7 @@ export function InvoiceDetail({ rec, onNext }: { rec: InvRec; onNext: () => void
           <dl className="mt-3 grid gap-x-3 gap-y-2.5 sm:grid-cols-2" onFocus={(e) => { const id = (e.target as HTMLElement).id; if (id.startsWith("f-")) setActive(id.slice(2) as FieldKey); }} onBlur={() => setActive(null)}>
             {FIELDS.map((k) => { const cur = fieldValue(rec.inv, k); const changed = cur !== fieldValue(rec.orig, k); return (
               <div key={k} className={cn("min-w-0", k === "vendor" && "sm:col-span-2")} onMouseEnter={() => setActive(k)} onMouseLeave={() => setActive(null)}><dt className="flex items-center justify-between gap-2 text-xs"><label htmlFor={`f-${k}`} className="font-medium">{FIELD_LABEL[k]}</label>{changed ? <Badge tone="info">edited</Badge> : confBadge(k)}</dt>
-                <dd><input id={`f-${k}`} key={`${k}-${cur}`} defaultValue={cur} disabled={!canEdit} inputMode={NUMERIC.includes(k) ? "decimal" : undefined} maxLength={80} onBlur={(e) => setField(k, e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                <dd><input id={`f-${k}`} key={`${k}-${cur}`} defaultValue={shown(rec.inv, k)} disabled={!canEdit} inputMode={NUMERIC.includes(k) ? "decimal" : undefined} maxLength={80} onBlur={(e) => setField(k, e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                   className={cn(inputCls, "mt-1 min-h-10", (rec.conf[k] ?? 0) < min && !changed && "border-warn")} /></dd></div>); })}
           </dl>
         </Card>

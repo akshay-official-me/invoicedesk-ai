@@ -1,4 +1,5 @@
 "use client";
+import { fmtStamp } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { PageHeader, Button, Empty, inputCls } from "@/components/kit/ui";
 import { Icon } from "@/components/kit/icons";
@@ -30,7 +31,7 @@ export function AuditPage() {
             <caption className="sr-only">Audit log, newest first</caption>
             <thead><tr className="border-b border-border text-xs text-muted-foreground"><th scope="col" className="px-4 py-2.5">Time (UTC)</th><th scope="col">Ref</th><th scope="col">Event</th><th scope="col">Detail</th><th scope="col" className="pr-4">Who</th></tr></thead>
             <tbody>{rows.slice(cur * per, cur * per + per).map((a) => (
-              <tr key={a.id} className="border-b border-border/60 align-top"><td className="tnum px-4 py-2 font-mono text-xs">{a.at.slice(0, 16).replace("T", " ")}</td><td>{a.ref}</td><td className="font-medium">{a.event}</td><td className="text-muted-foreground">{a.detail}</td><td className="pr-4">{a.actor}</td></tr>
+              <tr key={a.id} className="border-b border-border/60 align-top"><td className="tnum px-4 py-2 font-mono text-xs">{fmtStamp(a.at)}</td><td>{a.ref}</td><td className="font-medium">{a.event}</td><td className="text-muted-foreground">{a.detail}</td><td className="pr-4">{a.actor}</td></tr>
             ))}</tbody>
           </table>
         </div>

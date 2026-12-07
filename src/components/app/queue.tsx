@@ -1,4 +1,5 @@
 "use client";
+import { fmtDay } from "@/lib/format";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { can, me, type InvRec } from "@/lib/db";
@@ -153,7 +154,7 @@ function Row({ t, active, checked, wide, onCheck, onOpen }: { t: InvRec; active:
   const who = s.members.find((m) => m.id === t.assignee);
   const pending = t.status === "review" || t.status === "unreadable";
   const status = t.status === "approved" ? <Badge tone="ok">Approved</Badge> : t.status === "rejected" ? <Badge tone="bad">Rejected</Badge> : t.status === "unreadable" ? <Badge tone="bad">Unreadable</Badge> : flagged ? <Badge tone="warn">{errs} flag{errs > 1 ? "s" : ""}</Badge> : <Badge tone="info">Ready</Badge>;
-  const dueText = pending && t.inv.due ? due.label : t.inv.due || "–";
+  const dueText = pending && t.inv.due ? due.label : t.inv.due ? fmtDay(t.inv.due) : "–";
   return (
     <li className={cn("flex items-stretch border-b border-border/70 border-l-4 last:border-b-0 hover:!bg-info-bg", active ? "border-l-primary !bg-info-bg" : flagged && pending ? "border-l-bad" : "border-l-transparent")}>
       <label className="flex min-h-14 w-10 shrink-0 items-center justify-center"><input type="checkbox" className="h-4 w-4" checked={checked} onChange={onCheck} aria-label={`Select ${t.id} ${t.inv.vendor || t.docName}`} /></label>

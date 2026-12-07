@@ -8,7 +8,7 @@ export function SourceSheet({ segs, active, onPick }: { segs: Seg[]; active: Fie
     ? <mark key={i} className="hl" data-low={!!g.low} data-on={active === g.field} title={FIELD_LABEL[g.field]} onClick={() => onPick(g.field!)} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>{g.text}</mark>
     : <span key={i}>{g.text}</span>;
   return (
-    <div className="font-mono text-[12.5px] leading-[34px]">
+    <div className="greenbar font-mono text-[12.5px] leading-[34px]">
       {lines.map((l, n) => {
         if (!l.length) return <div key={n} className="h-[17px]" />;
         const head = l[0];

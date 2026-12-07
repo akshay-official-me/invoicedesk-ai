@@ -137,10 +137,10 @@ function Preview() {
       <figcaption className="sr-only">Sample invoice from Meridian Print Works with the found fields highlighted. One check flags a missing tax ID and the bill is held for approval.</figcaption>
       <div aria-hidden className="sheet border border-b-0 border-border">
         <div className="perf" />
-        <div className="px-4 pb-6 font-mono text-[12.5px] leading-[34px] sm:px-8">
+        <div className="greenbar px-4 pb-6 font-mono text-[12.5px] leading-[34px] sm:px-8">
           <div className="flex items-center justify-between gap-3 border-b border-foreground/70"><span className="font-sans text-lg font-bold">Meridian Print Works Ltd</span><span className="label hidden sm:block">Sample</span></div>
           {line("Invoice No", hl("MP-5521", false, 0))}
-          {line("Due Date", hl("2026-12-18", false, 160))}
+          {line("Due Date", hl("18 Dec 2026", false, 160))}
           {line("Tax ID", hl("not found", true, 320))}
           {line("Subtotal", "640.00")}
           {line("VAT 20%", "128.00")}

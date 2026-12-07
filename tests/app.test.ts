@@ -3,6 +3,7 @@ import { seedState, DEMO_USER } from "@/lib/seed";
 import { decide, reopen, assign } from "@/lib/actions";
 import { filterInvoices, defaultFilters, viewCounts, toCsv } from "@/lib/queue";
 import { analyze } from "@/lib/analytics";
+import { amt, fmtDay, parseDay } from "@/lib/format";
 import { checksFor, errorsOf } from "@/lib/rules";
 import { quickbooksCsv, xeroCsv } from "@/lib/exports";
 import { safeCell } from "@/lib/export";
@@ -70,5 +71,23 @@ describe("queue + analytics + exports", () => {
   it("accounting CSVs have headers and rows", () => {
     const s = base(); const rs = s.order.slice(0, 3).map((i) => s.invoices[i]);
     expect(quickbooksCsv(rs).trim().split("\r\n").length).toBeGreaterThanOrEqual(4); expect(xeroCsv(rs).trim().split("\n").length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe("analytics follow the period; one date format", () => {
+  it("every historical figure is computed from the selected window", () => {
+    const s = base(), wk = analyze(s, 7), all = analyze(s, 30);
+    for (const a of [wk, all]) expect(a.approved + a.rejected).toBe(a.perDay.reduce((n, d) => n + d.decided, 0));
+    for (const a of [wk, all]) expect(a.receivedCount).toBe(a.perDay.reduce((n, d) => n + d.received, 0));
+    expect(wk.approved).toBeLessThan(all.approved);
+    expect(wk.approvedUsd).toBeLessThan(all.approvedUsd);
+    const spend = (a: typeof wk) => a.spendByGl.reduce((n, r) => n + r.n, 0);
+    expect(spend(wk)).toBeLessThan(spend(all));
+  });
+  it("prints and reads back dates, groups money", () => {
+    expect(fmtDay("2026-11-19")).toBe("19 Nov 2026");
+    expect(parseDay("19 Nov 2026")).toBe("2026-11-19");
+    expect(parseDay("2026-11-19")).toBe("2026-11-19");
+    expect(amt(4200)).toBe("4,200.00");
   });
 });

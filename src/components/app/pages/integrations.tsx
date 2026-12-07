@@ -1,4 +1,5 @@
 "use client";
+import { fmtDay } from "@/lib/format";
 import { useState } from "react";
 import { PageHeader, Button, Card, Badge, Dialog, Field, inputCls } from "@/components/kit/ui";
 import { Icon } from "@/components/kit/icons";
@@ -33,7 +34,7 @@ export function IntegrationsPage() {
       <div className="relative mt-2 overflow-x-auto rounded-xl border border-border bg-card" tabIndex={0} role="region" aria-label="API keys, scrollable"><table className="w-full min-w-[560px] text-left text-sm"><caption className="sr-only">API keys</caption>
         <thead><tr className="border-b border-border text-xs text-muted-foreground"><th scope="col" className="px-4 py-2.5">Name</th><th scope="col">Key</th><th scope="col">Scope</th><th scope="col">Last used</th><th scope="col" className="pr-4"><span className="sr-only">Actions</span></th></tr></thead>
         <tbody>{s.apiKeys.length === 0 && <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">No keys yet.</td></tr>}{s.apiKeys.map((k) => (
-          <tr key={k.id} className="border-b border-border/60"><td className="px-4 py-2.5 font-medium">{k.name}</td><td className="font-mono text-xs">{k.prefix}…</td><td>{k.scope}</td><td className="text-muted-foreground">{k.lastUsed ? k.lastUsed.slice(0, 10) : "never"}</td><td className="pr-4 text-right">{admin && <Button size="sm" variant="ghost" onClick={() => revoke(k.id)}>Revoke<span className="sr-only"> {k.name}</span></Button>}</td></tr>
+          <tr key={k.id} className="border-b border-border/60"><td className="px-4 py-2.5 font-medium">{k.name}</td><td className="font-mono text-xs">{k.prefix}…</td><td>{k.scope}</td><td className="text-muted-foreground">{k.lastUsed ? fmtDay(k.lastUsed) : "never"}</td><td className="pr-4 text-right">{admin && <Button size="sm" variant="ghost" onClick={() => revoke(k.id)}>Revoke<span className="sr-only"> {k.name}</span></Button>}</td></tr>
         ))}</tbody></table></div>
       <Dialog open={open} onClose={() => { setOpen(false); setShown(null); }} title={shown ? "Copy your key now" : "Create an API key"}>
         {shown ? <div className="space-y-3"><p className="text-sm text-muted-foreground">This is shown once. It is a demo key and unlocks nothing.</p><code className="block break-all rounded-lg bg-muted p-3 text-xs">{shown}</code>
