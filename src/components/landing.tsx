@@ -1,3 +1,4 @@
+"use client"; // On purpose: as a server tree this page arrives in lazy pieces, which intermittently broke hydration (React #418).
 import Link from "next/link";
 import { Icon, Mark, GitHubIcon } from "@/components/kit/icons";
 import { ThemeToggle } from "@/components/kit/theme-toggle";

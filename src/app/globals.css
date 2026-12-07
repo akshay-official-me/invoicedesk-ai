@@ -3,6 +3,7 @@
 
 /* Identity: a bookkeeper's ledger. Carbon-blue ink on ruled paper, banded rows, highlighter on the source, red-ink flags, rubber stamps. Dark is a separate night-desk palette. */
 :root {
+  color-scheme: light; accent-color: var(--primary);
   --background: #e9ebf2; --foreground: #141833; --muted: #dde0ec; --muted-foreground: #474d70;
   --card: #fdfdff; --border: #c3c8dc; --primary: #26309c; --primary-foreground: #ffffff;
   --accent: #a32f12; --ring: #26309c; --sidebar: #e2e5ef; --band: #f0f2fa;
@@ -11,6 +12,7 @@
   --bad: #9c2a12; --bad-bg: #fadbd2; --info: #26309c; --info-bg: #e0e3fa;
 }
 .dark {
+  color-scheme: dark;
   --background: #0d0f1a; --foreground: #e7e9f7; --muted: #1b1f33; --muted-foreground: #a6accf;
   --card: #141727; --border: #2c3152; --primary: #aab3ff; --primary-foreground: #0d0f1a;
   --accent: #ff9a80; --ring: #aab3ff; --sidebar: #101322; --band: #181c2f;

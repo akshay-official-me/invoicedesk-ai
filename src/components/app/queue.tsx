@@ -6,7 +6,7 @@ import { can, me, type InvRec } from "@/lib/db";
 import { SORTS, VIEWS, defaultFilters, dueIn, filterInvoices, invoiceRows, isFlagged, money, timeAgo, toCsv, usd, viewCounts, type Filters, type SortKey, type View } from "@/lib/queue";
 import { assign, decide, recordExport, restore } from "@/lib/actions";
 import { quickbooksCsv, xeroCsv } from "@/lib/exports";
-import { checksFor, errorsOf, usdOf } from "@/lib/rules";
+import { checksFor, errorsOf, wholeUsd } from "@/lib/rules";
 import { download } from "@/lib/download";
 import { cn } from "@/lib/cn";
 import { Badge, Button, Dialog, Empty, Field, inputCls, PageHeader } from "@/components/kit/ui";
@@ -122,7 +122,7 @@ export function QueuePage() {
         {rows.length === 0 && <li><Empty title="Nothing here" body={f.q ? "No invoice matches your search. Try a vendor name, invoice number or PO." : "This view is empty. Nice work, or try another view."} action={<Button variant="outline" onClick={() => setF(defaultFilters())}>Reset filters</Button>} /></li>}
         {rows.map((t) => <Row key={t.id} wide={!sel} t={t} active={t.id === selId} checked={picked.has(t.id)} onCheck={() => toggle(t.id)} onOpen={() => select(t.id)} />)}
       </ul>
-        {rows.length > 0 && <div className="flex justify-between border-t-[3px] border-double border-foreground px-3 py-2 text-sm font-semibold"><span>Total shown, at sample FX</span><span className="num">{usd(rows.reduce((a, r) => a + (r.status === "unreadable" ? 0 : usdOf(r)), 0))}</span></div>}
+        {rows.length > 0 && <div className="flex justify-between border-t-[3px] border-double border-foreground px-3 py-2 text-sm font-semibold"><span>Total shown, at sample FX</span><span className="num">{usd(rows.reduce((a, r) => a + wholeUsd(r), 0))}</span></div>}
       </div>
     </section>
   );
@@ -163,7 +163,7 @@ function Row({ t, active, checked, wide, onCheck, onOpen }: { t: InvRec; active:
         <span className="min-w-0"><span className="block truncate text-sm font-semibold">{t.inv.vendor || t.docName}</span><span className="num block truncate text-[11px] text-muted-foreground">{t.inv.number || "no number"} · {timeAgo(t.receivedAt, now)}{who ? ` · ${who.name.split(" ")[0]}` : ""}{t.exportedAt ? " · exported" : ""}</span></span>
         {wide && <span className="hidden lg:block">{status}</span>}
         {wide && <span className={cn("hidden text-xs lg:block", pending && due.tone === "bad" ? "font-semibold text-bad" : "text-muted-foreground")}>{dueText}</span>}
-        <span className="text-right"><span className="num block text-sm font-semibold">{t.status === "unreadable" ? "–" : money(t.inv.total, t.inv.currency)}</span><span className={cn("block", wide && "lg:hidden")}>{status}</span></span>
+        <span className="text-right"><span className="num block text-sm font-semibold">{t.status === "unreadable" ? "–" : money(t.inv.total, t.inv.currency)}</span><span className={cn("block", wide && "lg:hidden")}>{status}</span>{t.inv.due && <span data-testid="row-due" className={cn("mt-0.5 block whitespace-nowrap text-[11px]", wide && "lg:hidden", pending && due.tone === "bad" ? "font-semibold text-bad" : "text-muted-foreground")}>{pending ? dueText : `Due ${dueText}`}</span>}</span>
       </button>
     </li>
   );

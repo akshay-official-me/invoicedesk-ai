@@ -13,4 +13,6 @@ export function parseDay(text: string): string {
   return m && i >= 0 ? `${m[3]}-${String(i + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}` : text.trim();
 }
 /** Grouped, two decimals: 4,200.00 */
+/** Amount with its currency symbol (or code) for sentences and tables. */
+export const sym = (cur: string) => (cur === "GBP" ? "£" : cur === "EUR" ? "€" : cur === "USD" ? "$" : cur ? `${cur} ` : "");
 export const amt = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });

@@ -14,7 +14,7 @@ import { Badge, Button, Card, ErrorBox, inputCls } from "@/components/kit/ui";
 import { Icon } from "@/components/kit/icons";
 import { useToast } from "@/components/kit/toast";
 import { SourceSheet } from "./source-sheet";
-import { amt, fmtDay, parseDay } from "@/lib/format";
+import { amt, fmtDay, parseDay, sym } from "@/lib/format";
 import { useWorkspace } from "./workspace";
 
 const NUMERIC: FieldKey[] = ["subtotal", "tax", "total"];
@@ -188,12 +188,12 @@ export function InvoiceDetail({ rec, onNext }: { rec: InvRec; onNext: () => void
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Line items</h3>{canEdit && rec.inv.items.length > 0 && <Button size="sm" variant="outline" onClick={recalc}>Recalculate totals from lines</Button>}</div>
         {rec.inv.items.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">No line items were found{rec.status === "unreadable" ? " (the document could not be read)" : ""}.</p> : (
           <div className="relative mt-2 sm:overflow-x-auto" tabIndex={0} role="region" aria-label="Line items"><table className="w-full text-left text-sm max-sm:block sm:min-w-[460px]"><caption className="sr-only">Line items</caption>
-            <thead className="max-sm:sr-only"><tr className="border-b border-border text-xs text-muted-foreground"><th scope="col" className="py-1.5">Description</th><th scope="col">Qty</th><th scope="col">Unit</th><th scope="col" className="text-right">Amount</th></tr></thead>
+            <thead className="max-sm:sr-only"><tr className="border-b border-border text-xs text-muted-foreground"><th scope="col" className="py-1.5">Description</th><th scope="col" className="px-1">Qty</th><th scope="col" className="px-1 text-right">Unit price</th><th scope="col" className="text-right">Amount</th></tr></thead>
             <tbody className="max-sm:block">{rec.inv.items.map((it, i) => (
               <tr key={`${i}-${it.desc}-${it.qty}-${it.unit}`} className="border-b border-border/60 max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-2 max-sm:py-2">
                 <td className="pr-2 max-sm:col-span-3"><input aria-label={`Line ${i + 1} description`} defaultValue={it.desc} disabled={!canEdit} maxLength={120} onBlur={(e) => e.target.value !== it.desc && setItem(i, { desc: e.target.value })} className={cn(inputCls, "min-h-9 border-0 bg-transparent px-1")} /></td>
                 <td className="w-20 max-sm:w-auto"><span aria-hidden className="label block sm:hidden">Qty</span><input aria-label={`Line ${i + 1} quantity`} defaultValue={it.qty} disabled={!canEdit} inputMode="decimal" onBlur={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n !== it.qty) setItem(i, { qty: n }); }} className={cn(inputCls, "tnum min-h-9 border-0 bg-transparent px-1")} /></td>
-                <td className="w-28 max-sm:w-auto"><span aria-hidden className="label block sm:hidden">Unit</span><input aria-label={`Line ${i + 1} unit price`} defaultValue={amt(it.unit)} disabled={!canEdit} inputMode="decimal" onBlur={(e) => { const n = Number(e.target.value.replace(/,/g, "")); if (Number.isFinite(n) && n !== it.unit) setItem(i, { unit: n }); }} className={cn(inputCls, "tnum min-h-9 border-0 bg-transparent px-1")} /></td>
+                <td className="w-28 max-sm:w-auto"><span aria-hidden className="label block sm:hidden">Unit</span><input aria-label={`Line ${i + 1} unit price`} defaultValue={`${sym(rec.inv.currency)}${amt(it.unit)}`} disabled={!canEdit} inputMode="decimal" onBlur={(e) => { const n = Number(e.target.value.replace(/[^0-9.-]/g, "")); if (Number.isFinite(n) && n !== it.unit) setItem(i, { unit: n }); }} className={cn(inputCls, "tnum min-h-9 border-0 bg-transparent px-1 sm:text-right")} /></td>
                 <td className="tnum text-right"><span aria-hidden className="label block sm:hidden">Amount</span><span className="max-sm:inline-block max-sm:py-2">{money(it.amount, rec.inv.currency)}</span></td></tr>))}</tbody></table></div>)}
       </Card>
 
@@ -209,7 +209,7 @@ export function InvoiceDetail({ rec, onNext }: { rec: InvRec; onNext: () => void
           </ul>
         </Card>
       {pending && (
-        <Card className="p-4">
+        <Card id="decision" className="scroll-mt-20 p-4">
           <h3 className="text-sm font-semibold">Decision</h3>
           {!can(user.role, "approve") ? <p className="mt-2 text-sm text-muted-foreground" role="status">Your role ({ROLE_LABEL[user.role]}) is read-only: approving and editing are disabled.</p> : <>
             {!allowed && <p className="mt-2 rounded-lg bg-warn-bg px-3 py-2 text-sm text-warn" role="status">This is over your ${s.settings.clerkLimitUsd.toLocaleString("en-US")} approval limit. A Controller has to approve it.{controller && s.me !== controller.id && <button className="ml-2 min-h-9 font-medium underline" onClick={() => { update((x) => assign(x, [rec.id], controller.id)); toast(`Handed to ${controller.name}`); }}>Hand to {controller.name}</button>}</p>}
@@ -243,6 +243,13 @@ export function InvoiceDetail({ rec, onNext }: { rec: InvRec; onNext: () => void
         </Card>
         </div>
       </div>
+
+      {pending && can(user.role, "approve") && (
+        <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 -mx-3 flex items-center justify-between gap-3 border-t-2 border-foreground/80 bg-background px-3 py-2 lg:hidden">
+          <span className="text-xs text-muted-foreground">{errs.length ? `${errs.length} flag${errs.length > 1 ? "s" : ""} to explain` : "Checks pass"}</span>
+          <Button onClick={() => document.getElementById("decision")?.scrollIntoView({ block: "start" })}>Go to decision</Button>
+        </div>
+      )}
 
       <Card className="p-4">
         <h3 className="text-sm font-semibold">Notes and history</h3>

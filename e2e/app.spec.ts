@@ -86,3 +86,31 @@ test("can sign in again after signing out", async ({ page }) => {
   await page.getByRole("button", { name: /Continue as Tobias Wren/ }).click();
   await expect(page).toHaveURL(/\/app\/$/);
 });
+
+test("saved dark theme survives repeated landing loads with no hydration error", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  for (let i = 0; i < 25; i++) {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Switch to light mode" })).toBeVisible();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("phone ledger shows due status, the header shows the whole invoice number, totals match the desk", async ({ page }) => {
+  await signIn(page);
+  const desk = await page.getByText(/bills waiting/).innerText();
+  await page.goto("/app/invoices/");
+  const total = await page.getByText("Total shown, at sample FX").locator("xpath=following-sibling::span").innerText();
+  expect(desk).toContain(total);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect(page.getByTestId("row-due").filter({ hasText: "overdue" }).first()).toBeVisible();
+  await page.goto("/app/invoices/?i=INV-033");
+  const crumb = page.getByRole("navigation", { name: "Breadcrumb" }).getByText("INV-033");
+  await expect(crumb).toBeVisible();
+  expect(await crumb.evaluate((el) => { const nav = el.closest("nav")!.getBoundingClientRect(); return el.getBoundingClientRect().right <= nav.right + 0.5; })).toBe(true);
+  // A trial click fails if the bottom tab bar covers the button.
+  await page.getByRole("button", { name: "Go to decision" }).click({ trial: true, timeout: 5_000 });
+});

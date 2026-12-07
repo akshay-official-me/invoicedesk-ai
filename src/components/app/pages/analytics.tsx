@@ -56,7 +56,7 @@ export function AnalyticsPage() {
         </Fig>
       </div>
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <Fig title="Spend by vendor" note="Invoices received in this period, rejected ones left out. Top 7, US$." table={{ head: ["Vendor", "US$"], rows: a.spendByVendor.map((i) => [i.label, usd(i.n)]) }}>
+        <Fig title="Spend by vendor" note={"Invoices received in this period, rejected ones left out. Total " + usd(a.spendTotal) + "."} table={{ head: ["Vendor", "US$"], rows: a.spendByVendor.map((i) => [i.label, usd(i.n)]) }}>
           <Ledger label="Spend by vendor in US dollars" rows={a.spendByVendor} format={usd} />
         </Fig>
         <Fig title="Spend by GL account" note="Same invoices, by the reviewed account code. US$." table={{ head: ["Account", "US$"], rows: a.spendByGl.map((i) => [i.label, usd(i.n)]) }}>
@@ -65,11 +65,11 @@ export function AnalyticsPage() {
         <Fig title="Why invoices were flagged" note={a.flagReasons.length ? "Checks that fire on invoices received in this period." : "No flags on invoices received in this period."} table={{ head: ["Reason", "Invoices"], rows: a.flagReasons.map((o) => [o.label, o.n]) }}>
           <Ledger label="Flag reasons" rows={a.flagReasons} />
         </Fig>
-        <section aria-labelledby="eff-h" className="bg-rail p-5 text-rail-fg">
+        <section aria-labelledby="eff-h" className="self-start bg-rail p-5 text-rail-fg">
           <h2 id="eff-h" className="label !text-rail-dim">Estimated time saved (assumption, not a measurement)</h2>
-          <p className="num mt-3 text-4xl font-semibold">{Math.round(monthly.saved)} h <span className="text-base font-normal text-rail-dim">a month</span></p>
-          <p className="mt-2 text-sm text-rail-dim">At {DEFAULT_HOURS.invoices} invoices a month: {DEFAULT_HOURS.manualMinutes} minutes each by hand against {DEFAULT_HOURS.reviewMinutes} assisted, plus {DEFAULT_HOURS.flaggedExtra} extra on the {DEFAULT_HOURS.flaggedPct}% that get flagged. About US${Math.round(monthly.value).toLocaleString("en-US")} at ${DEFAULT_HOURS.rate} an hour.</p>
-          <p className="mt-3 border-t border-rail-dim/40 pt-3 text-sm text-rail-dim">This period: {plural(decided, "decision")}, about {a.hoursSaved} h on the same assumptions. Try your own volumes on Usage &amp; billing.</p>
+          <p className="num mt-3 text-4xl font-semibold">{a.hoursSaved} h <span className="text-base font-normal text-rail-dim">in this period, from {plural(decided, "decision")}</span></p>
+          <p className="mt-2 text-sm text-rail-dim">Assumes {DEFAULT_HOURS.manualMinutes} minutes each by hand against {DEFAULT_HOURS.reviewMinutes} assisted, plus {DEFAULT_HOURS.flaggedExtra} extra on the {DEFAULT_HOURS.flaggedPct}% that get flagged. </p>
+          <p className="mt-3 border-t border-rail-dim/40 pt-3 text-sm text-rail-dim">A fixed example for comparison: at {DEFAULT_HOURS.invoices} invoices a month this is {Math.round(monthly.saved)} h, about US${Math.round(monthly.value).toLocaleString("en-US")} at ${DEFAULT_HOURS.rate} an hour. Try your own volumes on Usage &amp; billing.</p>
         </section>
       </div>
     </>

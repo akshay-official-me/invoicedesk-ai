@@ -8,7 +8,7 @@ import { glName } from "./confidence";
 const DAY = 86_400_000;
 export type Analytics = {
   total: number; pending: number; flagged: number; pendingUsd: number; approved: number; rejected: number; approvedUsd: number; approvalRate: number; cleanRate: number;
-  turnaroundHours: number | null; perDay: { day: string; received: number; decided: number }[]; spendByVendor: { label: string; n: number }[]; spendByGl: { label: string; n: number }[];
+  turnaroundHours: number | null; perDay: { day: string; received: number; decided: number }[]; spendTotal: number; spendByVendor: { label: string; n: number }[]; spendByGl: { label: string; n: number }[];
   flagReasons: { label: string; n: number }[]; receivedCount: number; rejectedUsd: number; from: string; to: string; dueSoonUsd: number; dueSoonCount: number; hoursSaved: number; valueSaved: number; byChannel: { label: string; n: number }[];
 };
 const REASON: Record<string, string> = { total_math: "Total does not add up", subtotal: "Lines do not match subtotal", tax_math: "Tax maths wrong", duplicate: "Duplicate invoice", tax_id: "Missing tax ID", po_amount: "PO amount mismatch", po_vendor: "PO issued to another vendor", po_missing: "Unknown PO", po_required: "PO required over limit", vendor: "Vendor not found", number: "Invoice number not found", date: "Bad invoice date", due: "Due before invoice date", total: "Total not found" };
@@ -38,7 +38,13 @@ export function analyze(s: State, days = 14): Analytics {
     receivedCount: received.length, rejectedUsd: rejected.reduce((a, r) => a + usdOf(r), 0), from: new Date(start).toISOString().slice(0, 10), to: new Date(end).toISOString().slice(0, 10),
     total: rs.length, pending: pending.length, flagged: pending.filter((r) => isFlagged(s, r)).length, pendingUsd: pending.reduce((a, r) => a + usdOf(r), 0), approved: approved.length, rejected: rejected.length,
     approvedUsd: approved.reduce((a, r) => a + usdOf(r), 0), approvalRate: decided ? Math.round((approved.length / decided) * 100) : 0, cleanRate: decided ? Math.round((clean / decided) * 100) : 0,
-    turnaroundHours: hrs.length ? Math.round((hrs.reduce((a, b) => a + b, 0) / hrs.length) * 10) / 10 : null, perDay, spendByVendor: sum(sv).slice(0, 7), spendByGl: sum(sg), flagReasons: sum(fr),
+    turnaroundHours: hrs.length ? Math.round((hrs.reduce((a, b) => a + b, 0) / hrs.length) * 10) / 10 : null, perDay, spendByVendor: topWithOther(sum(sv), 7), spendTotal: sum(sv).reduce((a, i) => a + i.n, 0), spendByGl: sum(sg), flagReasons: sum(fr),
     dueSoonUsd: dueSoon.reduce((a, r) => a + usdOf(r), 0), dueSoonCount: dueSoon.length, hoursSaved: Math.round(est.saved * 10) / 10, valueSaved: Math.round(est.value), byChannel: sum(ch),
   };
+}
+
+/** The largest `n` rows, with the rest folded into one "Other" row so the list adds up to the total. */
+export function topWithOther(rows: { label: string; n: number }[], n: number) {
+  const rest = rows.slice(n);
+  return rest.length ? [...rows.slice(0, n), { label: `Other (${rest.length} vendor${rest.length === 1 ? "" : "s"})`, n: rest.reduce((a, i) => a + i.n, 0) }] : rows;
 }

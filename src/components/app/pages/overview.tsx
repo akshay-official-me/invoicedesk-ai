@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { dueIn, filterInvoices, defaultFilters, isFlagged, list, money, timeAgo, usd } from "@/lib/queue";
-import { checksFor, errorsOf, usdOf } from "@/lib/rules";
+import { checksFor, errorsOf, wholeUsd } from "@/lib/rules";
 import type { InvRec } from "@/lib/db";
 import { Button, PageHeader } from "@/components/kit/ui";
 import { Icon } from "@/components/kit/icons";
@@ -29,12 +29,12 @@ const sampleDay = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day
 export function OverviewPage() {
   const { s, update, now } = useWorkspace();
   const open = useMemo(() => filterInvoices(s, defaultFilters()), [s]);
-  const val = (r: InvRec) => (r.status === "unreadable" ? 0 : usdOf(r));
+  const val = (r: InvRec) => wholeUsd(r);
   const cols = BUCKETS.map((b) => { const rows = open.filter((r) => b.test(dueIn(r, now).days)).sort((x, y) => val(y) - val(x)); return { ...b, rows, sum: rows.reduce((a, r) => a + val(r), 0) }; });
   const max = Math.max(1, ...cols.map((c) => c.sum));
-  const total = cols.reduce((a, c) => a + Math.round(c.sum), 0);
+  const total = cols.reduce((a, c) => a + c.sum, 0);
   const flagged = open.filter((r) => isFlagged(s, r));
-  const first = [...open].sort((x, y) => Number(isFlagged(s, y)) - Number(isFlagged(s, x)) || (x.inv.due || "9").localeCompare(y.inv.due || "9")).slice(0, 7);
+  const first = [...open].sort((x, y) => Number(dueIn(y, now).tone === "bad") - Number(dueIn(x, now).tone === "bad") || Number(isFlagged(s, y)) - Number(isFlagged(s, x)) || (x.inv.due || "9").localeCompare(y.inv.due || "9")).slice(0, 7);
   const ready = list(s).filter((r) => r.status === "approved" && !r.exportedAt);
   const todo = STEPS.find((x) => !s.onboarding.steps[x.id]);
   const feed = [...s.audit].reverse().slice(0, 6);

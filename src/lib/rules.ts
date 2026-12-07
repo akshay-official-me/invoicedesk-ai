@@ -4,6 +4,8 @@ import type { Check } from "./validate";
 import { validate } from "./validate";
 import { LEDGER } from "./data";
 
+/** Whole dollars per bill, so every total built from bills adds up the same way on every page. */
+export const wholeUsd = (r: Parameters<typeof usdOf>[0] & { status: string }) => (r.status === "unreadable" ? 0 : Math.round(usdOf(r)));
 export const usdOf = (r: InvRec) => toUsd(r.inv.total ?? r.inv.subtotal, r.inv.currency);
 /** All checks for a record: the base invoice rules plus the workspace's own rules (PO required above a threshold). */
 export function checksFor(s: State, r: InvRec): Check[] {

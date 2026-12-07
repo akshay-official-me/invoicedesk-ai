@@ -6,6 +6,7 @@ import { safeCell, toCsv } from "@/lib/export";
 import { estimateHours, parseNum, DEFAULT_HOURS } from "@/lib/hours";
 import { addAudit, emptyState, parseState, validateDoc, validateNote } from "@/lib/db";
 import { parseLive } from "@/lib/live";
+import { topWithOther } from "@/lib/analytics";
 
 const doc = (id: string) => DOCS.find((d) => d.id === id)!;
 const checks = (id: string) => { const inv = extract(doc(id)).invoices[0]; return validate(inv, [inv]).filter((c) => c.severity === "error").map((c) => c.id); };
@@ -84,5 +85,19 @@ describe("hours + store + live", () => {
     expect(inv[0].items).toHaveLength(1);
     expect(() => parseLive('{"invoices":[]}', "x")).toThrow();
     expect(() => parseLive("no json", "x")).toThrow();
+  });
+});
+
+describe("Design QA round 2", () => {
+  it("folds the smaller vendors into Other so the list adds up", () => {
+    const rows = Array.from({ length: 10 }, (_, i) => ({ label: `V${i}`, n: 100 - i }));
+    const out = topWithOther(rows, 7);
+    expect(out).toHaveLength(8);
+    expect(out[7].label).toBe("Other (3 vendors)");
+    expect(out.reduce((a, r) => a + r.n, 0)).toBe(rows.reduce((a, r) => a + r.n, 0));
+  });
+  it("writes flag amounts with their currency", () => {
+    const inv = { ...extract(doc(DOCS[0].id)).invoices[0], currency: "GBP", subtotal: 100, tax: 20, total: 150, items: [], po: "" };
+    expect(validate(inv).find((c) => c.id === "total_math")?.message).toContain("£120.00");
   });
 });

@@ -129,12 +129,12 @@ function Inner({ children }: { children: ReactNode }) {
               <p className="label hidden truncate sm:block">{s.settings.workspace} · sample books</p>
               <ol className="flex items-center gap-1.5 truncate text-sm">
                 {crumbs.map((c, i) => (
-                  <li key={c.href} className="flex items-center gap-1.5">
+                  <li key={c.href} className={cn("items-center gap-1.5", crumb ? "hidden sm:flex" : "flex")}>
                     {i > 0 && <Icon name="chevron" size={12} />}
                     {i === crumbs.length - 1 && !crumb ? <span aria-current="page" className="truncate font-semibold">{c.label}</span> : <Link href={c.href} className="hover:underline">{c.label}</Link>}
                   </li>
                 ))}
-                {crumb && <li className="flex items-center gap-1.5"><Icon name="chevron" size={12} /><span aria-current="page" className="num font-semibold">{crumb}</span></li>}
+                {crumb && <li className="flex shrink-0 items-center gap-1.5"><Icon name="chevron" size={12} className="max-sm:hidden" /><span aria-current="page" className="num whitespace-nowrap font-semibold">{crumb}</span></li>}
               </ol>
             </nav>
             <button onClick={() => setPalette(true)} className="flex min-h-11 items-center max-sm:hidden gap-2 rounded-lg border border-border bg-card px-3 text-sm text-muted-foreground hover:bg-muted" aria-label="Open command palette">

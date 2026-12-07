@@ -8,7 +8,7 @@ export const VIEWS: { id: View; label: string }[] = [
   { id: "approved", label: "Approved" }, { id: "rejected", label: "Rejected" }, { id: "all", label: "All" },
 ];
 export type SortKey = "received" | "due" | "amount" | "vendor";
-export const SORTS: { id: SortKey; label: string }[] = [{ id: "received", label: "Newest first" }, { id: "due", label: "Due soonest" }, { id: "amount", label: "Largest amount" }, { id: "vendor", label: "Vendor A to Z" }];
+export const SORTS: { id: SortKey; label: string }[] = [{ id: "received", label: "Last received" }, { id: "due", label: "Due soonest" }, { id: "amount", label: "Largest amount" }, { id: "vendor", label: "Vendor A to Z" }];
 export type Filters = { view: View; q: string; sort: SortKey; currency: string; assignee: string; vendor: string };
 export const defaultFilters = (): Filters => ({ view: "review", q: "", sort: "received", currency: "all", assignee: "all", vendor: "all" });
 
